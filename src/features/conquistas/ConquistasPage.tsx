@@ -3,7 +3,7 @@ import { useSessoesStore } from '@shared/stores/useSessoesStore';
 import { usePerfilStore } from '@shared/stores/usePerfilStore';
 import { PageHeader } from '@shared/components/PageHeader';
 import { EmptyState } from '@shared/components/EmptyState';
-import { Trophy, Lock, Sparkles } from 'lucide-react';
+import { Trophy, Lock, Clock, Sparkles } from 'lucide-react';
 import { formatarDataCurta, cn } from '@shared/lib/utils';
 import type { TipoConquista } from '@shared/types';
 
@@ -16,20 +16,20 @@ interface ConquistaInfo {
 }
 
 const TODAS_CONQUISTAS: ConquistaInfo[] = [
-  { tipo: 'primeira_sessao', titulo: 'Primeira Sessão', descricao: 'Começou a sua jornada de estudos', icone: '🎯', cor: 'from-accent to-warning' },
-  { tipo: 'primeira_anotacao', titulo: 'Primeira Anotação', descricao: 'Criou a sua primeira anotação', icone: '📝', cor: 'from-accent to-success' },
-  { tipo: 'streak_7_dias', titulo: 'Uma Semana de Foco', descricao: '7 dias consecutivos a estudar', icone: '🔥', cor: 'from-warning to-danger' },
-  { tipo: 'streak_30_dias', titulo: '30 Dias de Foco', descricao: '30 dias consecutivos a estudar', icone: '🔥', cor: 'from-warning to-danger' },
-  { tipo: 'streak_100_dias', titulo: '100 Dias de Foco', descricao: '100 dias consecutivos — lenda', icone: '🏆', cor: 'from-warning to-accent' },
-  { tipo: '10_horas_estudo', titulo: '10 Horas de Estudo', descricao: 'Acumulou 10 horas de estudo', icone: '⏱️', cor: 'from-accent to-success' },
-  { tipo: '50_horas_estudo', titulo: '50 Horas de Estudo', descricao: 'Acumulou 50 horas de estudo', icone: '⏱️', cor: 'from-accent to-warning' },
-  { tipo: '100_horas_estudo', titulo: '100 Horas de Estudo', descricao: 'Acumulou 100 horas de estudo', icone: '⏱️', cor: 'from-warning to-accent' },
-  { tipo: 'primeiro_simulado', titulo: 'Primeiro Simulado', descricao: 'Completou o primeiro simulado', icone: '📋', cor: 'from-accent to-warning' },
-  { tipo: 'primeira_redacao_900', titulo: 'Redação Nota 900+', descricao: 'Atingiu 900 pontos ou mais numa redação', icone: '✍️', cor: 'from-success to-accent' },
-  { tipo: 'nivel_5', titulo: 'Nível 5', descricao: 'Atingiu o nível 5', icone: '⭐', cor: 'from-warning to-accent' },
-  { tipo: 'nivel_10', titulo: 'Nível 10', descricao: 'Atingiu o nível 10', icone: '🌟', cor: 'from-accent to-warning' },
-  { tipo: 'madrugador', titulo: 'Madrugador', descricao: 'Estudou entre 4h e 7h da manhã', icone: '🌅', cor: 'from-warning to-accent' },
-  { tipo: 'noturno', titulo: 'Noturno', descricao: 'Estudou entre 22h e 2h da manhã', icone: '🌙', cor: 'from-accent to-success' },
+  { tipo: 'primeira_sessao', titulo: 'Primeira Sessão', descricao: 'Começou a sua jornada de estudos', icone: '', cor: 'from-accent to-warning' },
+  { tipo: 'primeira_anotacao', titulo: 'Primeira Anotação', descricao: 'Criou a sua primeira anotação', icone: '', cor: 'from-accent to-success' },
+  { tipo: 'streak_7_dias', titulo: 'Uma Semana de Foco', descricao: '7 dias consecutivos a estudar', icone: '', cor: 'from-warning to-danger' },
+  { tipo: 'streak_30_dias', titulo: '30 Dias de Foco', descricao: '30 dias consecutivos a estudar', icone: '', cor: 'from-warning to-danger' },
+  { tipo: 'streak_100_dias', titulo: '100 Dias de Foco', descricao: '100 dias consecutivos — lenda', icone: '', cor: 'from-warning to-accent' },
+  { tipo: '10_horas_estudo', titulo: '10 Horas de Estudo', descricao: 'Acumulou 10 horas de estudo', icone: 'clock', cor: 'from-accent to-success' },
+  { tipo: '50_horas_estudo', titulo: '50 Horas de Estudo', descricao: 'Acumulou 50 horas de estudo', icone: 'clock', cor: 'from-accent to-warning' },
+  { tipo: '100_horas_estudo', titulo: '100 Horas de Estudo', descricao: 'Acumulou 100 horas de estudo', icone: 'clock', cor: 'from-warning to-accent' },
+  { tipo: 'primeiro_simulado', titulo: 'Primeiro Simulado', descricao: 'Completou o primeiro simulado', icone: '', cor: 'from-accent to-warning' },
+  { tipo: 'primeira_redacao_900', titulo: 'Redação Nota 900+', descricao: 'Atingiu 900 pontos ou mais numa redação', icone: '', cor: 'from-success to-accent' },
+  { tipo: 'nivel_5', titulo: 'Nível 5', descricao: 'Atingiu o nível 5', icone: '', cor: 'from-warning to-accent' },
+  { tipo: 'nivel_10', titulo: 'Nível 10', descricao: 'Atingiu o nível 10', icone: '', cor: 'from-accent to-warning' },
+  { tipo: 'madrugador', titulo: 'Madrugador', descricao: 'Estudou entre 4h e 7h da manhã', icone: '', cor: 'from-warning to-accent' },
+  { tipo: 'noturno', titulo: 'Noturno', descricao: 'Estudou entre 22h e 2h da manhã', icone: '', cor: 'from-accent to-success' },
 ];
 
 export default function ConquistasPage() {
@@ -105,7 +105,7 @@ export default function ConquistasPage() {
                     ? `bg-gradient-to-br ${c.cor}`
                     : 'bg-bg-hover'
                 )}>
-                  {desbloqueada ? c.icone : <Lock size={20} className="text-text-muted" />}
+                  {desbloqueada ? (c.icone === 'clock' ? <Clock size={20} /> : <Trophy size={20} />) : <Lock size={20} className="text-text-muted" />}
                 </div>
                 <h4 className="font-serif text-sm font-semibold text-text-primary mb-1">
                   {c.titulo}

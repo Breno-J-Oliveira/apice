@@ -1,9 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { usePerfilStore } from '@shared/stores/usePerfilStore';
 import { useMateriasStore } from '@shared/stores/useMateriasStore';
 import { useSessoesStore } from '@shared/stores/useSessoesStore';
 import Layout from '@shared/components/Layout';
+import ConteudosPage from '@features/hoje/ConteudosPage';
+import ProvaPage from '@features/hoje/ProvaPage';
+import HojePage from '@features/hoje/HojePage';
+import RevisarPage from '@features/hoje/RevisarPage';
 import PerfisPage from '@features/perfis/PerfisPage';
 import OnboardingPage from '@features/perfis/OnboardingPage';
 import DashboardPage from '@features/dashboard/DashboardPage';
@@ -25,11 +29,33 @@ import { motion } from 'framer-motion';
 import { Mountain } from 'lucide-react';
 
 export default function App() {
-  const { carregarPerfis, perfilAtivo, carregando, atualizarPerfil } = usePerfilStore();
+  const { carregarPerfis, perfilAtivo, atualizarPerfil, criarPerfil, setPerfilAtivo } = usePerfilStore();
   const { carregar: carregarMaterias, materias } = useMateriasStore();
   const { carregarTudo, sessoes, redacoes, simulados, flashcards, conquistas, adicionarConquistas } = useSessoesStore();
 
-  useEffect(() => { carregarPerfis(); }, [carregarPerfis]);
+  const inicializando = useRef(true);
+  const [primeiraAbertura, setPrimeiraAbertura] = useState(true);
+  useEffect(() => {
+    if (!inicializando.current) return;
+    inicializando.current = false;
+
+    async function iniciar() {
+      await carregarPerfis();
+      const chave = 'apice:primeiraAberturaConcluida';
+      if (localStorage.getItem(chave)) return;
+      if (usePerfilStore.getState().perfis.length === 0) {
+        const data = new Date();
+        data.setDate(data.getDate() + 180);
+        const perfil = await criarPerfil('Estudante', data.toISOString().slice(0, 10), 'ENEM', 600);
+        setPerfilAtivo(perfil);
+      }
+      localStorage.setItem(chave, '1');
+    }
+
+    iniciar()
+      .catch(() => toast.error('Não foi possível carregar os dados do Ápice.'))
+      .finally(() => setPrimeiraAbertura(false));
+  }, [carregarPerfis, criarPerfil, setPerfilAtivo]);
 
   useEffect(() => {
     if (perfilAtivo) {
@@ -71,7 +97,7 @@ export default function App() {
     if (novas.length > 0) {
       adicionarConquistas(novas).then(() => {
         novas.forEach(c => {
-          toast.success(`🏆 ${c.titulo}`, {
+          toast.success(`${c.titulo}`, {
             description: c.descricao,
             duration: 5000,
           });
@@ -80,7 +106,7 @@ export default function App() {
     }
   }, [perfilAtivo?.id, sessoes.length, redacoes.length, simulados.length, conquistas.length]);
 
-  if (carregando) {
+  if (primeiraAbertura) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-bg">
         <motion.div
@@ -92,7 +118,7 @@ export default function App() {
             <Mountain size={28} className="text-white" strokeWidth={2.5} />
           </div>
           <h1 className="font-serif text-2xl text-text-primary mb-1">Ápice</h1>
-          <p className="text-text-muted text-sm">A carregar os seus dados...</p>
+          <p className="text-text-muted text-sm">Carregando seus dados...</p>
         </motion.div>
       </div>
     );
@@ -100,9 +126,13 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/" element={perfilAtivo ? <Navigate to="/dashboard" replace /> : <PerfisPage />} />
+      <Route path="/" element={perfilAtivo ? <Navigate to="/hoje" replace /> : <PerfisPage />} />
       <Route path="/onboarding" element={<OnboardingPage />} />
       <Route element={<Layout />}>
+        <Route path="/hoje" element={<HojePage />} />
+        <Route path="/conteudos" element={<ConteudosPage />} />
+        <Route path="/prova" element={<ProvaPage />} />
+        <Route path="/revisar" element={<RevisarPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/materias" element={<MateriasPage />} />
         <Route path="/estudar" element={<EstudarPage />} />

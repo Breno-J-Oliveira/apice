@@ -10,7 +10,7 @@ interface PerfilState {
   carregando: boolean;
 
   carregarPerfis: () => Promise<void>;
-  setPerfilAtivo: (perfil: Perfil) => void;
+  setPerfilAtivo: (perfil: Perfil | null) => void;
   criarPerfil: (nome: string, dataEvento: string, nomeEvento: string, metaSemanalTotal: number) => Promise<Perfil>;
   atualizarPerfil: (dados: Partial<Perfil>) => Promise<void>;
   atualizarTema: (tema: Tema) => void;
@@ -64,7 +64,8 @@ export const usePerfilStore = create<PerfilState>((set, get) => ({
   },
 
   setPerfilAtivo: (perfil) => {
-    localStorage.setItem(LS_KEY_PERFIL, perfil.id);
+    if (perfil) localStorage.setItem(LS_KEY_PERFIL, perfil.id);
+    else localStorage.removeItem(LS_KEY_PERFIL);
     aplicarTema(resolverTemaEfetivo(perfil));
     set({ perfilAtivo: perfil });
   },

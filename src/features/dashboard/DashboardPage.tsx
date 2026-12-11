@@ -82,7 +82,7 @@ export default function DashboardPage() {
     <div className="page-container max-w-4xl">
       <PageHeader
         titulo={`Olá, ${perfilAtivo.nome.split(' ')[0]}`}
-        subtitulo={`${diasAteEvento} dias para ${nomeEvento} · ${materiasEmDia === materiasAtivas.length ? 'Todas as metas em dia 🎉' : `${materiasAtivas.length - materiasEmDia} abaixo da meta`}`}
+        subtitulo={`${diasAteEvento} dias para ${nomeEvento} · ${materiasEmDia === materiasAtivas.length ? 'Todas as metas em dia ' : `${materiasAtivas.length - materiasEmDia} abaixo da meta`}`}
         acao={
           <Link to="/estudar" className="btn-primary">
             <Clock size={16} /> Estudar agora

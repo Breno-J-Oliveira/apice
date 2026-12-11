@@ -1,3 +1,4 @@
+import { historicoProvasSchema } from './historicoProvas';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -101,6 +102,12 @@ export const backupSchema = z.object({
     criadoEm: z.string(),
     ultimoExport: z.string().nullable(),
     schemaVersion: z.number(),
+    rodizioSemanal: z.boolean().optional(),
+    areaFoco: z.string().optional(),
+    objetivo: z.string().optional(),
+    metaSemanalMin: z.number().optional(),
+    dataProva: z.string().optional(),
+    trilha: z.string().optional(),
   }),
   materias: z.array(z.any()),
   subtopicos: z.array(z.any()),
@@ -112,6 +119,7 @@ export const backupSchema = z.object({
   planejamento: z.array(z.any()),
   conquistas: z.array(z.any()),
   flashcards: z.array(z.any()).optional(),
+  historicoProvas: historicoProvasSchema.optional(),
 });
 
 /** Calcula o total de uma redação. */

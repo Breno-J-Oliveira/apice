@@ -1,3 +1,5 @@
+import PosSessao from './PosSessao';
+import { ListChecks } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,6 +20,10 @@ import { useHeatmap } from '@shared/hooks/useHeatmap';
 import { getAnoSemanaIso } from '@core/engines/metaEngine';
 
 const navItems = [
+  { to: '/hoje', icon: Sparkles, label: 'Início' },
+  { to: '/conteudos', icon: ListChecks, label: 'Conteúdos' },
+  { to: '/revisar', icon: BookOpen, label: 'Revisar' },
+  { to: '/prova', icon: Timer, label: 'Prova cronometrada' },
   { to: '/dashboard', icon: LayoutDashboard, label: 'Painel', atalho: '1' },
   { to: '/estudar', icon: Timer, label: 'Estudar', atalho: '2' },
   { to: '/materias', icon: BookOpen, label: 'Matérias', atalho: '3' },
@@ -71,7 +77,7 @@ export default function Layout() {
   });
 
   const sair = () => {
-    setPerfilAtivo(null as any);
+    setPerfilAtivo(null);
     navigate('/');
   };
 
@@ -252,7 +258,13 @@ export default function Layout() {
       </AnimatePresence>
 
       {/* Conteúdo */}
-      <main className="flex-1 lg:pt-0 pt-14 overflow-auto">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-4 bg-bg-card border-t border-border-light">
+        {[['/hoje', 'Início'], ['/estudar', 'Estudar'], ['/conteudos', 'Conteúdos'], ['/revisar', 'Revisar']].map(([to, l]) => (
+          <NavLink key={to} to={to} className={({ isActive }) => `py-4 text-center text-xs ${isActive ? 'text-accent font-semibold' : 'text-text-muted'}`}>{l}</NavLink>
+        ))}
+      </nav>
+      <PosSessao />
+      <main className="flex-1 lg:pt-0 pt-14 pb-16 lg:pb-0 overflow-auto">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -261,6 +273,7 @@ export default function Layout() {
           <Outlet />
         </motion.div>
       </main>
+
 
       {/* Sessão rápida */}
       <SessaoRapidaBotao onClick={sessaoRapida.abrir} />

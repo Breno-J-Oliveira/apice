@@ -1,3 +1,5 @@
+import type { lerHistoricoProvas } from '@shared/lib/historicoProvas';
+
 // ─────────────────────────────────────────────
 // Ápice — Tipos e constantes
 // ─────────────────────────────────────────────
@@ -20,6 +22,12 @@ export interface Perfil {
   ultimoExport: string | null;
   /** Versão do schema do perfil (para migrações futuras). */
   schemaVersion: number;
+  rodizioSemanal?: boolean;
+  areaFoco?: string;
+  objetivo?: string;
+  metaSemanalMin?: number;
+  dataProva?: string;
+  trilha?: string;
 }
 
 export type Tema = 'areia' | 'bruma' | 'musgo' | 'ardosia' | 'aurora';
@@ -38,7 +46,7 @@ export interface Materia {
   area: Area;
 }
 
-export type Area = 'linguagens' | 'humanas' | 'natureza' | 'matematica' | 'redacao';
+export type Area = 'linguagens' | 'humanas' | 'natureza' | 'matematica' | 'redacao' | 'livre';
 
 export interface Subtopico {
   id: string;
@@ -196,7 +204,8 @@ export interface BackupExportado {
   historicoSemanal: HistoricoSemanal[];
   planejamento: BlocoPlanejamento[];
   conquistas: Conquista[];
-  flashcards: Flashcard[];
+  flashcards?: Flashcard[];
+  historicoProvas?: ReturnType<typeof lerHistoricoProvas>;
 }
 
 // ─── Configurações do Pomodoro ───
@@ -258,14 +267,15 @@ export const NOMES_AREAS: Record<Area, string> = {
   natureza: 'Ciências da Natureza e suas Tecnologias',
   matematica: 'Matemática e suas Tecnologias',
   redacao: 'Redação',
+  livre: 'Meus estudos (área livre)',
 };
 
 export const NOMES_TEMAS: Record<Tema, { nome: string; descricao: string; emoji: string }> = {
-  areia: { nome: 'Areia', descricao: 'Claro quente — padrão', emoji: '☀️' },
-  bruma: { nome: 'Bruma', descricao: 'Claro frio e calmo', emoji: '🌫️' },
-  musgo: { nome: 'Musgo', descricao: 'Escuro quente e natural', emoji: '🌿' },
-  ardosia: { nome: 'Ardósia', descricao: 'Escuro frio de alto contraste', emoji: '🌑' },
-  aurora: { nome: 'Aurora', descricao: 'Gradiente suave e criativo', emoji: '🌅' },
+  areia: { nome: 'Areia', descricao: 'Claro quente — padrão', emoji: '' },
+  bruma: { nome: 'Bruma', descricao: 'Claro frio e calmo', emoji: '' },
+  musgo: { nome: 'Musgo', descricao: 'Escuro quente e natural', emoji: '' },
+  ardosia: { nome: 'Ardósia', descricao: 'Escuro frio de alto contraste', emoji: '' },
+  aurora: { nome: 'Aurora', descricao: 'Gradiente suave e criativo', emoji: '' },
 };
 
 export const TEMAS_CLAROS: Tema[] = ['areia', 'bruma', 'aurora'];

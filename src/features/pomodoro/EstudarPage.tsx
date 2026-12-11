@@ -1,3 +1,6 @@
+import SonsFoco from '@shared/components/SonsFoco';
+import { tocar, parar } from '@shared/lib/som';
+import { materiaBloqueada, AVISO_BLOQUEIO } from '@shared/lib/rodizio';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -39,7 +42,6 @@ export default function EstudarPage() {
   const inicioRef = useRef<number>(0);       // quando o timer iniciou (em ms)
   const duracaoTotalRef = useRef<number>(0); // duração total em segundos
   const tempoAcumuladoRef = useRef<number>(0); // tempo decorrido antes da última pausa
-  const pausadoEmRef = useRef<number>(0);     // quando foi pausado (em ms)
   const intervaloRef = useRef<ReturnType<typeof setInterval>>();
 
   const semanaAtual = perfilAtivo ? getAnoSemanaIso(new Date(), perfilAtivo.diaInicioSemana) : '';
@@ -90,7 +92,7 @@ export default function EstudarPage() {
   // Calcula o tempo restante baseado em timestamps reais
   const calcularTempoRestante = useCallback((): number => {
     if (estado !== 'foco') {
-      return Math.max(0, duracaoTotalRef.current - tempoAcumuladoRef.current);
+      return Math.max(0, Math.ceil(duracaoTotalRef.current - tempoAcumuladoRef.current));
     }
     const agora = Date.now();
     const decorridoAgora = (agora - inicioRef.current) / 1000;
@@ -112,9 +114,10 @@ export default function EstudarPage() {
       const secs = restante % 60;
       const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
       const materiaNome = materia ? materia.nome.split(' ')[0] : 'Estudo';
-      document.title = `⏱ ${timeStr} · ${materiaNome} — Ápice`;
+      document.title = `${timeStr} · ${materiaNome} — Ápice`;
 
       if (restante <= 0) {
+        tempoAcumuladoRef.current = duracaoTotalRef.current;
         beep(880, 200);
         setTimeout(() => beep(1100, 150), 220);
         setEstado('concluido');
@@ -138,14 +141,13 @@ export default function EstudarPage() {
   useEffect(() => {
     if (estado === 'concluido' && materia && perfilAtivo) {
       const handleConcluir = async () => {
-        const duracaoRealSegundos = Math.round(tempoAcumuladoRef.current + (Date.now() - inicioRef.current) / 1000);
-        const duracaoRealMinutos = Math.max(1, Math.round(duracaoRealSegundos / 60));
+        const duracaoRealMinutos = Math.floor(tempoAcumuladoRef.current / 60);
         try {
           const sessao = await registrarSessao({
             perfilId: perfilAtivo.id,
             materiaId: materia.id,
-            duracaoMinutos: duracaoFoco,
-            duracaoRealMinutos: duracaoRealMinutos,
+            duracaoMinutos: duracaoRealMinutos,
+            duracaoRealMinutos,
             origem: 'pomodoro',
             metaSemanalMinutos: materia.metaSemanalMinutos,
             diaInicioSemana: perfilAtivo.diaInicioSemana,
@@ -169,7 +171,7 @@ export default function EstudarPage() {
             }
           }, 2500);
         } catch {
-          toast.error('Erro ao registar sessão');
+          toast.error('Erro ao registrar sessão');
           setEstado('idle');
         }
       };
@@ -180,6 +182,10 @@ export default function EstudarPage() {
   const iniciarTimer = useCallback(() => {
     if (!materiaAtiva) {
       toast.error('Selecione uma matéria primeiro');
+      return;
+    }
+    if (materiaBloqueada(materiaAtiva)) {
+      toast.error(AVISO_BLOQUEIO);
       return;
     }
     if (duracaoFoco <= 0) {
@@ -195,12 +201,27 @@ export default function EstudarPage() {
     beep(660, 150);
   }, [materiaAtiva, duracaoFoco, beep]);
 
+  useEffect(() => {
+    if (estado === 'foco') tocar(); else parar();
+    let w: any;
+    if (estado === 'foco') (navigator as any).wakeLock?.request('screen').then((x: any) => (w = x)).catch(() => {});
+    return () => w?.release?.();
+  }, [estado]);
+  useEffect(() => () => parar(), []);
+
+  const autoRef = useRef(false);
+  useEffect(() => {
+    if (!autoRef.current && materiaAtiva && duracaoFoco > 0 && window.location.hash.includes('go=1')) {
+      autoRef.current = true;
+      iniciarTimer();
+    }
+  }, [materiaAtiva, duracaoFoco, iniciarTimer]);
+
   const pausarTimer = useCallback(() => {
     if (estado === 'foco') {
       const agora = Date.now();
       const decorrido = (agora - inicioRef.current) / 1000;
       tempoAcumuladoRef.current += decorrido;
-      pausadoEmRef.current = agora;
       setEstado('pausa');
       beep(440, 100);
     }
@@ -215,6 +236,15 @@ export default function EstudarPage() {
   }, [estado, beep]);
 
   const pararTimer = useCallback(() => {
+    if (estado !== 'foco' && estado !== 'pausa') return;
+    if (estado === 'foco') {
+      tempoAcumuladoRef.current += (Date.now() - inicioRef.current) / 1000;
+    }
+    tempoAcumuladoRef.current = Math.min(duracaoTotalRef.current, tempoAcumuladoRef.current);
+    if (tempoAcumuladoRef.current >= 5 * 60) {
+      setEstado('concluido');
+      return;
+    }
     setEstado('idle');
     setTempoRestante(0);
     duracaoTotalRef.current = 0;
@@ -222,7 +252,7 @@ export default function EstudarPage() {
     if (intervaloRef.current) clearInterval(intervaloRef.current);
     document.title = 'Ápice — Sistema operacional de estudos';
     beep(330, 200);
-  }, [beep]);
+  }, [estado, beep]);
 
   // ═══ ADICIONAR MAIS TEMPO (sem resetar) ═══
   const adicionarTempo = useCallback((minutos: number) => {
@@ -359,9 +389,11 @@ export default function EstudarPage() {
               {materiasVisiveis.map(m => (
                 <button
                   key={m.id}
+                  disabled={materiaBloqueada(m.id)}
+                  title={materiaBloqueada(m.id) ? AVISO_BLOQUEIO : undefined}
                   onClick={() => { setMateriaAtiva(m.id); setEstado('idle'); setTempoRestante(0); }}
                   className={cn(
-                    'w-full flex items-center gap-3 p-2.5 rounded-xl transition-all text-left',
+                    'w-full flex items-center gap-3 p-2.5 rounded-xl transition-all text-left disabled:opacity-40 disabled:cursor-not-allowed',
                     materiaAtiva === m.id ? 'bg-accent-soft border border-accent/30' : 'hover:bg-bg-hover border border-transparent',
                     m.arquivada && 'opacity-60'
                   )}
@@ -374,7 +406,7 @@ export default function EstudarPage() {
                     </p>
                     <p className="text-xs text-text-muted">
                       {m.arquivada ? 'Arquivada' :
-                        m.concluida ? `✓ Meta: ${formatarMinutos(m.acumulado)}` :
+                        m.concluida ? `Meta: ${formatarMinutos(m.acumulado)}` :
                         `Falta ${formatarMinutos(m.falta)} · ${m.progresso}% concluído`
                       }
                     </p>
@@ -399,7 +431,7 @@ export default function EstudarPage() {
               Subtópicos de {materia.nome}
             </h3>
             <span className="text-xs text-text-muted">
-              {subtopicosMateria.filter(s => s.status === 'dominado').length}/{subtopicosMateria.length} ✓
+              {subtopicosMateria.filter(s => s.status === 'dominado').length}/{subtopicosMateria.length}
             </span>
           </button>
           {mostrarSubtopicos && (
@@ -441,6 +473,8 @@ export default function EstudarPage() {
               {estado === 'concluido' && <CheckCircle2 size={16} className="text-success" />}
             </div>
 
+            <SonsFoco ativo={estado === 'foco'} />
+
             {/* Ajuste de duração (apenas idle) */}
             {estado === 'idle' && (
               <div className="flex items-center justify-center gap-1 mb-6 flex-wrap">
@@ -480,7 +514,7 @@ export default function EstudarPage() {
                   <span className="text-xs text-success mt-1 animate-pulse">Ciclo concluído!</span>
                 )}
                 {estado === 'foco' && (
-                  <span className="text-[10px] text-text-muted mt-1">⏱ Espaço para pausar</span>
+                  <span className="text-[10px] text-text-muted mt-1">Espaço para pausar</span>
                 )}
                 {estado === 'pausa' && (
                   <span className="text-[10px] text-warning mt-1">Pausado · Esc para parar</span>
@@ -521,7 +555,7 @@ export default function EstudarPage() {
                 )}
                 {estado === 'concluido' && (
                   <button className="btn-primary animate-pulse">
-                    <CheckCircle2 size={18} /> A registar...
+                    <CheckCircle2 size={18} /> A registrar...
                   </button>
                 )}
               </div>

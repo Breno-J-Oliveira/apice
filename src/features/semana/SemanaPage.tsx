@@ -1,3 +1,4 @@
+import { montarSemana } from '@shared/lib/planoAuto';
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -19,7 +20,7 @@ function totalMinutosSemana(materias: Materia[]): number {
 }
 
 export default function SemanaPage() {
-  const { perfilAtivo } = usePerfilStore();
+  const { perfilAtivo, atualizarPerfil } = usePerfilStore();
   const { materias } = useMateriasStore();
   const { sessoes, planejamento, salvarPlanejamento } = useSessoesStore();
   const navigate = useNavigate();
@@ -100,6 +101,27 @@ export default function SemanaPage() {
     );
   };
 
+  const [diasAuto, setDiasAuto] = useState([1, 2, 3, 4, 5, 6]);
+  const [minAuto, setMinAuto] = useState(50);
+  const auto = async () => {
+    if (!perfilAtivo) return;
+    const { subtopicos } = useMateriasStore.getState();
+    const novos = montarSemana({ perfilId: perfilAtivo.id, semanaIso: semanaAtual, dias: diasAuto, minutos: minAuto, materias, subtopicos, existentes: planejamento, sessoes: perfilAtivo.rodizioSemanal === false ? [] : sessoes });
+    if (!novos.length) { toast.error('Nada para planejar: marque assuntos em Conteúdos'); return; }
+    await salvarPlanejamento([...planejamento, ...novos]);
+    toast.success(`${novos.length} bloco(s) criados`);
+  };
+
+  const copiarSemana = async () => {
+    if (planejamento.some(b => b.semanaIso === semanaAtual)) { toast.error('Esta semana já tem blocos'); return; }
+    const ultima = planejamento.map(b => b.semanaIso).sort().pop();
+    if (!ultima) { toast.error('Ainda não há semana para repetir'); return; }
+    const novos = planejamento.filter(b => b.semanaIso === ultima)
+      .map(b => ({ ...b, id: crypto.randomUUID(), semanaIso: semanaAtual, concluido: false }));
+    await salvarPlanejamento([...planejamento, ...novos]);
+    toast.success('Semana repetida');
+  };
+
   const totalPlanejado = useMemo(() =>
     Object.values(blocosPorDia).flat().reduce((s, b) => s + b.duracaoEstimadaMinutos, 0),
     [blocosPorDia]
@@ -112,10 +134,10 @@ export default function SemanaPage() {
   if (materiasAtivas.length === 0) {
     return (
       <div className="page-container max-w-4xl">
-        <PageHeader titulo="Planeamento Semanal" />
+        <PageHeader titulo="Planejamento Semanal" />
         <EmptyState
           titulo="Sem matérias ativas"
-          descricao="Adicione matérias para começar a planear a sua semana."
+          descricao="Adicione matérias para começar a planejar a sua semana."
           acao={<button onClick={() => navigate('/materias')} className="btn-primary">Ir para Matérias</button>}
         />
       </div>
@@ -125,9 +147,31 @@ export default function SemanaPage() {
   return (
     <div className="page-container max-w-4xl">
       <PageHeader
-        titulo="Planeamento Semanal"
-        subtitulo={`Semana ${semanaAtual} · ${formatarMinutos(totalRealizado)} realizados de ${formatarMinutos(totalPlanejado || totalMinutosSemana(materiasAtivas))} planeados`}
+        titulo="Planejamento Semanal"
+        subtitulo={`Semana ${semanaAtual} · ${formatarMinutos(totalRealizado)} realizados de ${formatarMinutos(totalPlanejado || totalMinutosSemana(materiasAtivas))} planejados`}
       />
+
+      <div className="card p-4 mb-4 flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={perfilAtivo?.rodizioSemanal !== false}
+            onChange={e => atualizarPerfil({ rodizioSemanal: e.target.checked })} />
+          Cada matéria só uma vez por semana
+        </label>
+        <input className="flex-1 min-w-[12rem] rounded-xl bg-bg-hover px-3 py-2" placeholder="Minha área de estudo (ex.: Programação, OAB, Violão)"
+          defaultValue={perfilAtivo?.areaFoco ?? ''} onBlur={e => atualizarPerfil({ areaFoco: e.target.value.trim() })} />
+        <button className="btn-primary" onClick={copiarSemana}>Repetir semana anterior</button>
+      </div>
+
+      <div className="card p-4 mb-4 text-sm">
+        <p className="font-medium mb-2">Montar a semana sozinho</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((l, i) => <button key={i} aria-pressed={diasAuto.includes(i)} className={`chip ${diasAuto.includes(i) ? 'chip-on' : ''}`}
+            onClick={() => setDiasAuto(d => d.includes(i) ? d.filter(x => x !== i) : [...d, i].sort())}>{l}</button>)}
+          <input type="number" min={15} step={5} value={minAuto} onChange={e => setMinAuto(+e.target.value || 50)} className="w-20 rounded-xl bg-bg-hover px-3 py-2" aria-label="Minutos por bloco" />
+          <span className="text-text-muted">min por bloco</span>
+          <button className="btn-primary" onClick={auto}>Montar</button>
+        </div>
+      </div>
 
       {/* Resumo */}
       <motion.div

@@ -21,7 +21,7 @@ const PASSOS = [
   {
     titulo: 'Comece a estudar',
     icone: Timer,
-    descricao: 'Use o timer Pomodoro ou a sessão rápida (atalho S) para registar o seu estudo. Cada minuto gera XP, mantém o seu streak e alimenta o motor de priorização.',
+    descricao: 'Use o timer Pomodoro ou a sessão rápida (atalho S) para registrar o seu estudo. Cada minuto gera XP, mantém o seu streak e alimenta o motor de priorização.',
     destaque: 'Personalize metas e temas em Configurações.',
   },
 ];

@@ -18,8 +18,8 @@ export default function SimuladosPage() {
   const { sessoes, simulados, adicionarSimulado } = useSessoesStore();
   const [showForm, setShowForm] = useState(false);
   const [data, setData] = useState(new Date().toISOString().split('T')[0]);
-  const [acertos, setAcertos] = useState<Record<Area, number>>({ linguagens: 0, humanas: 0, natureza: 0, matematica: 0, redacao: 0 });
-  const [totalPorArea, setTotalPorArea] = useState<Record<Area, number>>({ linguagens: 45, humanas: 45, natureza: 45, matematica: 45, redacao: 1 });
+  const [acertos, setAcertos] = useState<Record<Area, number>>({ linguagens: 0, humanas: 0, natureza: 0, matematica: 0, redacao: 0, livre: 0 });
+  const [totalPorArea, setTotalPorArea] = useState<Record<Area, number>>({ linguagens: 45, humanas: 45, natureza: 45, matematica: 45, redacao: 1, livre: 0 });
   void NOMES_AREAS;
   const [tempoMinutos, setTempoMinutos] = useState(330);
   const [notaTri, setNotaTri] = useState('');

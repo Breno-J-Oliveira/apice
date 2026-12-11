@@ -52,7 +52,7 @@ export default function RedacaoPage() {
       setShowForm(false);
       toast.success('Redação registada');
     } catch {
-      toast.error('Erro ao registar redação');
+      toast.error('Erro ao registrar redação');
     }
   };
 
@@ -104,7 +104,7 @@ export default function RedacaoPage() {
         subtitulo={
           redacoes.length > 0
             ? `${redacoes.length} redações · média ${mediaGeral}/1000 · melhor ${melhorNota}/1000`
-            : 'Comece a registar para acompanhar a sua evolução'
+            : 'Comece a registrar para acompanhar a sua evolução'
         }
         acao={
           <button
@@ -155,7 +155,7 @@ export default function RedacaoPage() {
               <textarea
                 value={textoRedacao}
                 onChange={e => setTextoRedacao(e.target.value)}
-                placeholder="Escreve aqui o teu texto… (opcional — podes registar só a nota)"
+                placeholder="Escreve aqui o teu texto… (opcional — podes registrar só a nota)"
                 rows={10}
                 className="input resize-none leading-relaxed font-serif"
               />
@@ -208,7 +208,7 @@ export default function RedacaoPage() {
             </div>
 
             <button type="submit" className="btn-primary w-full">
-              <Save size={16} /> Registar redação
+              <Save size={16} /> Registrar redação
             </button>
           </motion.form>
         )}
@@ -228,7 +228,7 @@ export default function RedacaoPage() {
                 <h3 className="font-serif text-lg font-semibold">{redacaoVisualizada.tema}</h3>
                 <p className="text-xs text-text-muted">
                   {formatarData(redacaoVisualizada.data)} · Nota: {totalNota(redacaoVisualizada.notas)}/1000
-                  {totalNota(redacaoVisualizada.notas) >= 900 && <span className="ml-2 text-success font-medium">⭐ Excelente!</span>}
+                  {totalNota(redacaoVisualizada.notas) >= 900 && <span className="ml-2 text-success font-medium">Excelente!</span>}
                 </p>
               </div>
               <div className="flex items-center gap-1 flex-shrink-0">
@@ -380,7 +380,7 @@ export default function RedacaoPage() {
           icone={<FileText size={26} strokeWidth={1.5} />}
           titulo="Nenhuma redação registada"
           descricao="Regista a tua primeira redação para acompanhar a tua evolução e identificar pontos a melhorar."
-          acao={<button onClick={() => setShowForm(true)} className="btn-primary">Registar primeira redação</button>}
+          acao={<button onClick={() => setShowForm(true)} className="btn-primary">Registrar primeira redação</button>}
         />
       )}
 

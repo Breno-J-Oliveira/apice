@@ -1,3 +1,4 @@
+import { lerHistoricoProvas, salvarHistoricoProvas } from '@shared/lib/historicoProvas';
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { usePerfilStore } from '@shared/stores/usePerfilStore';
@@ -10,13 +11,13 @@ import { NOMES_TEMAS } from '@shared/types';
 import { cn, formatarData, hojeISO, formatarMinutos } from '@shared/lib/utils';
 import { PageHeader } from '@shared/components/PageHeader';
 import { ConfirmDialog, useConfirm } from '@shared/components/ConfirmDialog';
-import { Download, Upload, Save, Trash2, Moon, Sun, Palette, AlertTriangle, FileDown, Monitor, Sparkles, Database, Info, Trash, Mountain } from 'lucide-react';
+import { Download, Upload, Save, Trash2, Moon, Sun, Palette, AlertTriangle, FileDown, Monitor, Database, Info, Trash } from 'lucide-react';
 import { toast } from 'sonner';
 import { db as database } from '@core/db/database';
 
 export default function ConfiguracoesPage() {
-  const { perfilAtivo, atualizarPerfil, atualizarTema, alternarTemaSistema, removerPerfil } = usePerfilStore();
-  const { materias, subtopicos, importarDiagnostico, aplicarPlanoBreno } = useMateriasStore();
+  const { perfilAtivo, atualizarPerfil, atualizarTema, alternarTemaSistema, removerPerfil, setPerfilAtivo } = usePerfilStore();
+  const { materias, subtopicos } = useMateriasStore();
   const { sessoes, historicoSemanal, anotacoes, redacoes, simulados, planejamento, conquistas, flashcards } = useSessoesStore();
   const fileRef = useRef<HTMLInputElement>(null);
   const { pedirConfirmacao, dialog } = useConfirm();
@@ -39,6 +40,7 @@ export default function ConfiguracoesPage() {
         planejamento,
         conquistas,
         flashcards,
+        historicoProvas: lerHistoricoProvas(),
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -73,29 +75,33 @@ export default function ConfiguracoesPage() {
         onConfirmar: async () => {
           try {
             const backup = resultado.data as BackupExportado;
-            await db.perfis.clear();
-            await db.materias.clear();
-            await db.subtopicos.clear();
-            await db.sessoes.clear();
-            await db.historicoSemanal.clear();
-            await db.anotacoes.clear();
-            await db.redacoes.clear();
-            await db.simulados.clear();
-            await db.planejamento.clear();
-            await db.conquistas.clear();
-            await db.flashcards.clear();
+            await db.transaction('rw', db.tables, async () => {
+              await db.perfis.clear();
+              await db.materias.clear();
+              await db.subtopicos.clear();
+              await db.sessoes.clear();
+              await db.historicoSemanal.clear();
+              await db.anotacoes.clear();
+              await db.redacoes.clear();
+              await db.simulados.clear();
+              await db.planejamento.clear();
+              await db.conquistas.clear();
+              await db.flashcards.clear();
 
-            await db.perfis.put(backup.perfil);
-            await db.materias.bulkPut(backup.materias);
-            await db.subtopicos.bulkPut(backup.subtopicos);
-            await db.sessoes.bulkPut(backup.sessoes);
-            await db.historicoSemanal.bulkPut(backup.historicoSemanal);
-            await db.anotacoes.bulkPut(backup.anotacoes);
-            await db.redacoes.bulkPut(backup.redacoes);
-            await db.simulados.bulkPut(backup.simulados);
-            await db.planejamento.bulkPut(backup.planejamento);
-            await db.conquistas.bulkPut(backup.conquistas);
-            if (backup.flashcards) await db.flashcards.bulkPut(backup.flashcards);
+              await db.perfis.put(backup.perfil);
+              await db.materias.bulkPut(backup.materias);
+              await db.subtopicos.bulkPut(backup.subtopicos);
+              await db.sessoes.bulkPut(backup.sessoes);
+              await db.historicoSemanal.bulkPut(backup.historicoSemanal);
+              await db.anotacoes.bulkPut(backup.anotacoes);
+              await db.redacoes.bulkPut(backup.redacoes);
+              await db.simulados.bulkPut(backup.simulados);
+              await db.planejamento.bulkPut(backup.planejamento);
+              await db.conquistas.bulkPut(backup.conquistas);
+              if (backup.flashcards) await db.flashcards.bulkPut(backup.flashcards);
+            });
+            if (backup.historicoProvas) salvarHistoricoProvas(backup.historicoProvas);
+            setPerfilAtivo(backup.perfil);
 
             toast.success('Backup importado! A recarregar...');
             setTimeout(() => window.location.reload(), 1200);
@@ -108,36 +114,6 @@ export default function ConfiguracoesPage() {
       toast.error('Arquivo corrompido');
     } finally {
       if (fileRef.current) fileRef.current.value = '';
-    }
-  };
-
-  const handleAplicarPlanoBreno = async () => {
-    if (!perfilAtivo) return;
-    pedirConfirmacao({
-      titulo: 'Aplicar plano Breno?',
-      descricao: 'As matérias padrão (Inglês, Literatura, Redação) serão arquivadas. Serão criadas 9 matérias com pesos e metas corretos (distribuição 18h/semana), e os subtopicos do diagnóstico serão importados.',
-      textoConfirmar: 'Sim, aplicar',
-      onConfirmar: async () => {
-        try {
-          const resultado = await aplicarPlanoBreno(perfilAtivo.id);
-          toast.success(`Plano Breno aplicado! ${resultado.subtopicos} subtopicos importados.`);
-        } catch {
-          toast.error('Erro ao aplicar plano');
-        }
-      },
-    });
-  };
-
-  const handleImportarDiagnostico = async () => {
-    try {
-      const result = await importarDiagnostico();
-      if (result.adicionados > 0) {
-        toast.success(`${result.adicionados} subtópicos importados do diagnóstico`);
-      } else {
-        toast.info('Todos os subtópicos do diagnóstico já estão importados');
-      }
-    } catch {
-      toast.error('Erro ao importar diagnóstico');
     }
   };
 
@@ -347,53 +323,6 @@ export default function ConfiguracoesPage() {
             />
           </label>
         </div>
-      </motion.div>
-
-      {/* Plano Breno */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="card mb-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Mountain size={18} className="text-accent" />
-          <h3 className="font-serif text-lg font-semibold">Plano Breno (18h/semana)</h3>
-        </div>
-        <p className="text-sm text-text-secondary mb-3">
-          Aplica um plano de estudos pré-configurado: 9 matérias (Matemática, Química, Biologia, Física, Português, História, Geografia, Filosofia, Sociologia) com pesos, metas semanais e subtopicos do teu diagnóstico.
-        </p>
-        <div className="grid grid-cols-3 sm:grid-cols-9 gap-1 mb-3 text-xs text-center">
-          {[
-            { n: 'Mat', h: '6h' },
-            { n: 'Quí', h: '2h40' },
-            { n: 'Bio', h: '2h20' },
-            { n: 'Fís', h: '2h' },
-            { n: 'Port', h: '1h30' },
-            { n: 'His', h: '1h15' },
-            { n: 'Geo', h: '1h15' },
-            { n: 'Fil', h: '30' },
-            { n: 'Soc', h: '30' },
-          ].map(m => (
-            <div key={m.n} className="p-1.5 rounded-md bg-bg-hover/50">
-              <div className="font-semibold text-text-primary">{m.n}</div>
-              <div className="text-text-muted">{m.h}</div>
-            </div>
-          ))}
-        </div>
-        <button onClick={handleAplicarPlanoBreno} className="btn-primary">
-          <Mountain size={16} /> Aplicar plano Breno
-        </button>
-      </motion.div>
-
-      {/* Diagnóstico */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="card mb-4">
-        <div className="flex items-center gap-2 mb-3">
-          <FileDown size={18} className="text-accent" />
-          <h3 className="font-serif text-lg font-semibold">Diagnóstico de subtópicos</h3>
-        </div>
-        <p className="text-sm text-text-secondary mb-3">
-          Importa 181 subtópicos pré-mapeados com níveis de dificuldade (🔴🟡🟢⚪).
-          Atualmente existem <strong>{subtopicos.length}</strong> subtópicos.
-        </p>
-        <button onClick={handleImportarDiagnostico} className="btn-outline">
-          <Sparkles size={16} /> Importar diagnóstico
-        </button>
       </motion.div>
 
       {/* Atalhos */}

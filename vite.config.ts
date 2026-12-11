@@ -52,7 +52,7 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: {
+    alias: { 'lucide-react': resolve(__dirname, 'src/shared/lib/icones.tsx'),
       '@features': resolve(__dirname, 'src/features'),
       '@shared': resolve(__dirname, 'src/shared'),
       '@core': resolve(__dirname, 'src/core'),

@@ -6,6 +6,7 @@ import { getAnoSemanaIso, determinarTipoSessao, somarMinutosPorMateriaNaSemana }
 
 interface SessoesState {
   sessoes: SessaoEstudo[];
+  ultimaSessaoRegistrada: SessaoEstudo | null;
   historicoSemanal: HistoricoSemanal[];
   anotacoes: Anotacao[];
   redacoes: Redacao[];
@@ -54,6 +55,7 @@ interface SessoesState {
 
 export const useSessoesStore = create<SessoesState>((set, get) => ({
   sessoes: [],
+  ultimaSessaoRegistrada: null,
   historicoSemanal: [],
   anotacoes: [],
   redacoes: [],
@@ -64,6 +66,7 @@ export const useSessoesStore = create<SessoesState>((set, get) => ({
   carregando: true,
 
   carregarTudo: async (perfilId) => {
+    set({ ultimaSessaoRegistrada: null });
     const [s, h, a, r, sim, p, c, f] = await Promise.all([
       db.sessoes.where('perfilId').equals(perfilId).toArray(),
       db.historicoSemanal.where('perfilId').equals(perfilId).toArray(),
@@ -109,7 +112,7 @@ export const useSessoesStore = create<SessoesState>((set, get) => ({
     };
 
     await db.sessoes.add(sessao);
-    set(s => ({ sessoes: [...s.sessoes, sessao] }));
+    set(s => ({ sessoes: [...s.sessoes, sessao], ultimaSessaoRegistrada: sessao }));
     return sessao;
   },
 

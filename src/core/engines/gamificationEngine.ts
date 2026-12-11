@@ -170,23 +170,23 @@ export function verificarConquistas(
   });
 
   const conquistas: { tipo: TipoConquista; titulo: string; descricao: string; icone: string; condicao: boolean }[] = [
-    { tipo: 'primeira_sessao', titulo: 'Primeira Sessão', descricao: 'Começou a sua jornada de estudos', icone: '🎯', condicao: dados.sessoesCount >= 1 },
-    { tipo: 'primeira_anotacao', titulo: 'Primeira Anotação', descricao: 'Criou a sua primeira anotação', icone: '📝', condicao: false },
-    { tipo: 'streak_7_dias', titulo: 'Uma Semana de Foco', descricao: '7 dias consecutivos a estudar', icone: '🔥', condicao: dados.streak >= 7 },
-    { tipo: 'streak_30_dias', titulo: '30 Dias de Foco', descricao: '30 dias consecutivos a estudar', icone: '🔥', condicao: dados.streak >= 30 },
-    { tipo: 'streak_100_dias', titulo: '100 Dias de Foco', descricao: '100 dias consecutivos — lenda', icone: '🏆', condicao: dados.streak >= 100 },
-    { tipo: '10_horas_estudo', titulo: 'Maratona de 10 Horas', descricao: 'Acumulou 10 horas de estudo', icone: '⏱️', condicao: totalHoras >= 10 },
-    { tipo: '50_horas_estudo', titulo: 'Maratona de 50 Horas', descricao: 'Acumulou 50 horas de estudo', icone: '⏱️', condicao: totalHoras >= 50 },
-    { tipo: '100_horas_estudo', titulo: 'Maratona de 100 Horas', descricao: 'Acumulou 100 horas de estudo', icone: '⏱️', condicao: totalHoras >= 100 },
-    { tipo: 'primeiro_simulado', titulo: 'Primeiro Simulado', descricao: 'Completou o primeiro simulado', icone: '📋', condicao: dados.simulados.length >= 1 },
-    { tipo: 'primeira_redacao_900', titulo: 'Redação Nota 900+', descricao: 'Atingiu 900 pontos ou mais numa redação', icone: '✍️', condicao: dados.redacoes.some(r =>
+    { tipo: 'primeira_sessao', titulo: 'Primeira Sessão', descricao: 'Começou a sua jornada de estudos', icone: '', condicao: dados.sessoesCount >= 1 },
+    { tipo: 'primeira_anotacao', titulo: 'Primeira Anotação', descricao: 'Criou a sua primeira anotação', icone: '', condicao: false },
+    { tipo: 'streak_7_dias', titulo: 'Uma Semana de Foco', descricao: '7 dias consecutivos a estudar', icone: '', condicao: dados.streak >= 7 },
+    { tipo: 'streak_30_dias', titulo: '30 Dias de Foco', descricao: '30 dias consecutivos a estudar', icone: '', condicao: dados.streak >= 30 },
+    { tipo: 'streak_100_dias', titulo: '100 Dias de Foco', descricao: '100 dias consecutivos — lenda', icone: '', condicao: dados.streak >= 100 },
+    { tipo: '10_horas_estudo', titulo: 'Maratona de 10 Horas', descricao: 'Acumulou 10 horas de estudo', icone: '', condicao: totalHoras >= 10 },
+    { tipo: '50_horas_estudo', titulo: 'Maratona de 50 Horas', descricao: 'Acumulou 50 horas de estudo', icone: '', condicao: totalHoras >= 50 },
+    { tipo: '100_horas_estudo', titulo: 'Maratona de 100 Horas', descricao: 'Acumulou 100 horas de estudo', icone: '', condicao: totalHoras >= 100 },
+    { tipo: 'primeiro_simulado', titulo: 'Primeiro Simulado', descricao: 'Completou o primeiro simulado', icone: '', condicao: dados.simulados.length >= 1 },
+    { tipo: 'primeira_redacao_900', titulo: 'Redação Nota 900+', descricao: 'Atingiu 900 pontos ou mais numa redação', icone: '', condicao: dados.redacoes.some(r =>
       Object.values(r.notas).reduce((a, b) => a + b, 0) >= 900) },
-    { tipo: 'nivel_5', titulo: 'Nível 5', descricao: 'Atingiu o nível 5', icone: '⭐', condicao: dados.nivel >= 5 },
-    { tipo: 'nivel_10', titulo: 'Nível 10', descricao: 'Atingiu o nível 10', icone: '🌟', condicao: dados.nivel >= 10 },
-    { tipo: 'madrugador', titulo: 'Madrugador', descricao: 'Estudou entre 4h e 7h da manhã', icone: '🌅', condicao: madrugador },
-    { tipo: 'noturno', titulo: 'Noturno', descricao: 'Estudou entre 22h e 2h da manhã', icone: '🌙', condicao: noturno },
-    { tipo: 'meta_4_semanas_seguidas', titulo: 'Consistência Imbatível', descricao: 'Bateu a meta semanal 4 semanas seguidas', icone: '🎖️', condicao: false },
-    { tipo: 'todas_materias_semana', titulo: 'Cobertura Completa', descricao: 'Estudou todas as matérias numa semana', icone: '🎯', condicao: false },
+    { tipo: 'nivel_5', titulo: 'Nível 5', descricao: 'Atingiu o nível 5', icone: '', condicao: dados.nivel >= 5 },
+    { tipo: 'nivel_10', titulo: 'Nível 10', descricao: 'Atingiu o nível 10', icone: '', condicao: dados.nivel >= 10 },
+    { tipo: 'madrugador', titulo: 'Madrugador', descricao: 'Estudou entre 4h e 7h da manhã', icone: '', condicao: madrugador },
+    { tipo: 'noturno', titulo: 'Noturno', descricao: 'Estudou entre 22h e 2h da manhã', icone: '', condicao: noturno },
+    { tipo: 'meta_4_semanas_seguidas', titulo: 'Consistência Imbatível', descricao: 'Bateu a meta semanal 4 semanas seguidas', icone: '', condicao: false },
+    { tipo: 'todas_materias_semana', titulo: 'Cobertura Completa', descricao: 'Estudou todas as matérias numa semana', icone: '', condicao: false },
   ];
 
   for (const c of conquistas) {

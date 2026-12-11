@@ -14,12 +14,12 @@ import {
   Clock, Target, SlidersHorizontal, Calculator,
 } from 'lucide-react';
 
-const AREAS: Area[] = ['linguagens', 'humanas', 'natureza', 'matematica', 'redacao'];
+const AREAS: Area[] = ['linguagens', 'humanas', 'natureza', 'matematica', 'redacao', 'livre'];
 const DIAS_ESTUDO_SEMANA = 6; // padrão: 6 dias de estudo por semana
 
 export default function MateriasPage() {
   const { perfilAtivo } = usePerfilStore();
-  const { materias, subtopicos, atualizarMateria, arquivarMateria, adicionarSubtopico, atualizarSubtopico, removerSubtopico } = useMateriasStore();
+  const { adicionarMateria, materias, subtopicos, atualizarMateria, arquivarMateria, adicionarSubtopico, atualizarSubtopico, removerSubtopico } = useMateriasStore();
   const { sessoes } = useSessoesStore();
   const navigate = useNavigate();
   const [expandedArea, setExpandedArea] = useState<Area | null>(null);
@@ -254,6 +254,16 @@ export default function MateriasPage() {
 
       {/* Matérias por área */}
       <div className="space-y-4">
+        <input className="w-full card px-4 py-3 text-sm" aria-label="Nova matéria"
+          placeholder="+ Nova matéria de qualquer área: digite o nome e aperte Enter"
+          onKeyDown={async e => {
+            const campo = e.currentTarget, nome = campo.value.trim();
+            if (e.key !== 'Enter' || !nome || !perfilAtivo) return;
+            campo.value = '';
+            await adicionarMateria({ perfilId: perfilAtivo.id, nome, area: 'livre', cor: '#C4A882',
+              icone: 'book-open', metaSemanalMinutos: 120, pesoPrioridade: 3, arquivada: false });
+            setExpandedArea('livre');
+          }} />
         {AREAS.map(area => {
           const mats = materias.filter(m => m.area === area).sort((a, b) => (a.arquivada === b.arquivada ? 0 : a.arquivada ? 1 : -1));
           return (
@@ -262,7 +272,7 @@ export default function MateriasPage() {
                 onClick={() => setExpandedArea(expandedArea === area ? null : area)}
                 className="w-full flex items-center justify-between"
               >
-                <h3 className="font-serif text-lg font-semibold text-text-primary text-left">{NOMES_AREAS[area]}</h3>
+                <h3 className="font-serif text-lg font-semibold text-text-primary text-left">{(area === 'livre' && perfilAtivo?.areaFoco) || NOMES_AREAS[area]}</h3>
                 {expandedArea === area ? <ChevronUp size={18} className="flex-shrink-0" /> : <ChevronDown size={18} className="flex-shrink-0" />}
               </button>
 

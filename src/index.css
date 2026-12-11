@@ -313,3 +313,10 @@ p {
   border-radius: 12px !important;
   font-size: 14px !important;
 }
+
+.card { border-radius: 1.25rem; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.chip { border: 1px solid rgba(128,128,128,.35); border-radius: 999px; padding: .45rem .8rem; font-size: .75rem; min-height: 2.25rem; }
+.chip-on { background: #8a6d45; border-color: #8a6d45; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

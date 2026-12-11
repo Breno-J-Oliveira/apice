@@ -1,3 +1,4 @@
+import { materiaBloqueada, AVISO_BLOQUEIO } from '@shared/lib/rodizio';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
@@ -12,7 +13,7 @@ import { formatarMinutos, cn } from '@shared/lib/utils';
 
 /**
  * Sessão Rápida — modal global acessível via atalho "S".
- * Permite registar uma sessão avulsa para qualquer matéria.
+ * Permite registrar uma sessão avulsa para qualquer matéria.
  */
 export function useSessaoRapida() {
   const [aberto, setAberto] = useState(false);
@@ -53,8 +54,9 @@ export function SessaoRapidaModal({ aberto, onFechar }: SessaoRapidaModalProps) 
     }
   }, [aberto]);
 
-  const handleRegistar = async () => {
+  const handleRegistrar = async () => {
     if (!perfilAtivo || !materiaAtiva) return;
+    if (materiaBloqueada(materiaAtiva.id)) { toast.error(AVISO_BLOQUEIO); return; }
     try {
       await registrarSessao({
         perfilId: perfilAtivo.id,
@@ -69,7 +71,7 @@ export function SessaoRapidaModal({ aberto, onFechar }: SessaoRapidaModalProps) 
       toast.success(`Sessão rápida registada: ${formatarMinutos(duracao)} de ${materiaAtiva.nome}`);
       onFechar();
     } catch {
-      toast.error('Erro ao registar sessão rápida');
+      toast.error('Erro ao registrar sessão rápida');
     }
   };
 
@@ -96,7 +98,7 @@ export function SessaoRapidaModal({ aberto, onFechar }: SessaoRapidaModalProps) 
               >
                 <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: m.cor }} />
                 <span className="text-xs font-medium text-text-primary truncate flex-1 min-w-0">{m.nome}</span>
-                {m.concluida && <span className="text-success text-xs">✓</span>}
+                {m.concluida && <span className="text-success text-xs"></span>}
               </button>
             ))}
           </div>
@@ -141,11 +143,11 @@ export function SessaoRapidaModal({ aberto, onFechar }: SessaoRapidaModalProps) 
             Cancelar
           </button>
           <button
-            onClick={handleRegistar}
+            onClick={handleRegistrar}
             disabled={!materiaAtiva}
             className="flex-1 px-4 py-2.5 rounded-xl bg-accent text-white text-sm font-medium hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            Registar
+            Registrar
           </button>
         </div>
       </div>
@@ -162,7 +164,7 @@ export function SessaoRapidaBotao({ onClick }: { onClick: () => void }) {
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
       onClick={onClick}
-      className="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-accent text-white shadow-soft-lg flex items-center justify-center hover:bg-accent-hover transition-colors"
+      className="fixed bottom-16 lg:bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-accent text-white shadow-soft-lg flex items-center justify-center hover:bg-accent-hover transition-colors"
       aria-label="Sessão rápida (atalho: S)"
       title="Sessão rápida (S)"
     >

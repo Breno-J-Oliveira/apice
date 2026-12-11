@@ -9,12 +9,12 @@ import { ConfirmDialog, useConfirm } from '@shared/components/ConfirmDialog';
 import { toast } from 'sonner';
 
 const EVENTOS_SUGERIDOS = [
-  { nome: 'ENEM', icone: '📚' },
-  { nome: 'Concurso Público', icone: '⚖️' },
-  { nome: 'OAB', icone: '🎓' },
-  { nome: 'Vestibular', icone: '🏛️' },
-  { nome: 'ENARE', icone: '🏥' },
-  { nome: 'Outro', icone: '✨' },
+  { nome: 'ENEM', icone: '' },
+  { nome: 'Concurso Público', icone: '' },
+  { nome: 'OAB', icone: '' },
+  { nome: 'Vestibular', icone: '' },
+  { nome: 'ENARE', icone: '' },
+  { nome: 'Outro', icone: '' },
 ];
 
 export default function PerfisPage() {

@@ -1,0 +1,6 @@
+@echo off
+setlocal
+set "APICE_SOURCE=%~dp0Apice.html"
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $browsers=@((Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),(Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe'),(Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\Application\msedge.exe'),(Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),(Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),(Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')); $browser=$browsers | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1; if (-not $browser) { throw 'Instale Microsoft Edge ou Google Chrome para abrir o Apice.' }; $folder=Join-Path $env:LOCALAPPDATA 'Apice'; New-Item -ItemType Directory -Force -Path $folder | Out-Null; $html=Join-Path $folder 'Apice.html'; Copy-Item -LiteralPath $env:APICE_SOURCE -Destination $html -Force; $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Apice.lnk')); $shortcut.TargetPath=$browser; $shortcut.Arguments='--app='+([Uri]$html).AbsoluteUri; $shortcut.WorkingDirectory=$folder; $shortcut.Save()"
+if errorlevel 1 exit /b 1
+echo Pronto! Abra o atalho Apice na Area de Trabalho.
