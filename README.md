@@ -13,7 +13,7 @@ O Ápice é um app de estudos para organizar a semana, acompanhar o progresso e 
 
 ## Capturas de tela
 
-![Tela Início com cronômetro, meta da semana e resumo](docs/imagens/inicio.png)
+![Tela Início com botão Estudar, meta da semana e resumo](docs/imagens/inicio.png)
 
 ![Trilha Full stack na tela Conteúdos](docs/imagens/conteudos.png)
 

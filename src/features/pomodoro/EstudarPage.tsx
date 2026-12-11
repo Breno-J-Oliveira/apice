@@ -12,7 +12,7 @@ import { getAnoSemanaIso } from '@core/engines/metaEngine';
 import { formatarMinutos, cn, tocarBeep } from '@shared/lib/utils';
 import { PageHeader } from '@shared/components/PageHeader';
 import { EmptyState } from '@shared/components/EmptyState';
-import { Play, Pause, Square, CheckCircle2, ChevronRight, Volume2, VolumeX, Plus, Filter, BookOpen, ListChecks, Maximize2 } from 'lucide-react';
+import { Play, Pause, Square, CheckCircle2, ChevronRight, Lock, Volume2, VolumeX, Plus, Filter, BookOpen, ListChecks, Maximize2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const DURACOES = [15, 25, 30, 45, 60, 90];
@@ -411,7 +411,9 @@ export default function EstudarPage() {
                       }
                     </p>
                   </div>
-                  {materiaAtiva === m.id && <ChevronRight size={14} className="text-accent flex-shrink-0" />}
+                  {materiaBloqueada(m.id) ? (
+                    <Lock size={14} className="text-text-muted flex-shrink-0" />
+                  ) : materiaAtiva === m.id && <ChevronRight size={14} className="text-accent flex-shrink-0" />}
                 </button>
               ))}
             </div>
