@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePerfilStore } from '@shared/stores/usePerfilStore';
 import { ArrowRight, Mountain, Sparkles, Target, Timer, Shield } from 'lucide-react';
@@ -31,10 +31,7 @@ export default function OnboardingPage() {
   const navigate = useNavigate();
   const [passo, setPasso] = useState(0);
 
-  if (!perfilAtivo) {
-    navigate('/');
-    return null;
-  }
+  if (!perfilAtivo) return <Navigate to="/" replace />;
 
   const finalizar = async () => {
     await atualizarPerfil({ ultimaSemanaProcessada: '' });
@@ -50,9 +47,21 @@ export default function OnboardingPage() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md w-full"
+        className="grid w-full max-w-4xl gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-stretch"
       >
-        <div className="card text-center p-8">
+        <aside className="card hidden lg:block" aria-label="Etapas de configuração">
+          <p className="mb-5 font-serif text-xl font-semibold">Primeiros passos</p>
+          <ol className="grid gap-3">
+            {PASSOS.map(({ titulo }, i) => (
+              <li key={titulo} aria-current={i === passo ? 'step' : undefined}
+                className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-sm', i === passo && 'bg-accent-soft font-semibold text-text-primary')}>
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-bg-hover text-xs">{i + 1}</span>
+                {titulo}
+              </li>
+            ))}
+          </ol>
+        </aside>
+        <div className="card min-w-0 p-5 sm:p-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={passo}
@@ -61,7 +70,7 @@ export default function OnboardingPage() {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.25 }}
             >
-              <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center mb-5 shadow-soft-lg">
+              <div className="size-16 rounded-2xl bg-accent flex items-center justify-center mb-5 shadow-soft-lg">
                 <Icone size={36} className="text-white" strokeWidth={2.5} />
               </div>
               <h2 className="font-serif text-2xl font-semibold text-text-primary mb-3">
@@ -70,7 +79,7 @@ export default function OnboardingPage() {
               <p className="text-text-secondary text-sm leading-relaxed mb-4">
                 {passoAtual.descricao}
               </p>
-              <div className="p-3 rounded-xl bg-accent-soft text-xs text-accent">
+              <div className="p-3 rounded-xl bg-accent-soft text-sm text-text-primary">
                 {passoAtual.destaque}
               </div>
             </motion.div>

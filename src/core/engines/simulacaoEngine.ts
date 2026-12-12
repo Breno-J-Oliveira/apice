@@ -1,15 +1,15 @@
 /**
  * Motor de Simulação "E se eu continuar assim?" — Ápice
  *
- * Usa a média de horas semanais reais dos últimos 30 dias por matéria
- * e a data do evento-alvo para projetar quantas horas o usuário terá
- * estudado até lá.
- *
- * A rotina é imperfeita: a projeção é honesta, não otimista.
+ * Usa a média de horas semanais reais de até 30 dias por matéria, com um mínimo de histórico,
+ * e a data do evento-alvo para estimar as horas de estudo restantes.
  */
 
 import type { SessaoEstudo, Materia } from '@shared/types';
-import { differenceInWeeks, differenceInDays, subDays, isAfter } from 'date-fns';
+import { differenceInCalendarDays, parseISO } from 'date-fns';
+
+const DIAS_MAXIMOS = 30;
+const DIAS_MINIMOS = 7;
 
 export interface ProjecaoMateria {
   materiaId: string;
@@ -31,8 +31,7 @@ export interface ResultadoSimulacao {
   diasRestantes: number;
   projecoes: ProjecaoMateria[];
   resumo: string;
-  /** Classificação global: 'otimo' | 'bom' | 'atencao' | 'critico'. */
-  status: 'otimo' | 'bom' | 'atencao' | 'critico';
+  status: 'aguardando' | 'otimo' | 'bom' | 'atencao' | 'critico';
 }
 
 export function executarSimulacao(
@@ -43,27 +42,48 @@ export function executarSimulacao(
   nomeEvento: string = 'a prova',
   hoje: Date = new Date()
 ): ResultadoSimulacao {
-  const dataEventoDate = new Date(dataEvento);
-  const semanasRestantes = Math.max(1, differenceInWeeks(dataEventoDate, hoje));
-  const diasRestantes = Math.max(0, differenceInDays(dataEventoDate, hoje));
+  const diasAteEvento = differenceInCalendarDays(parseISO(dataEvento), hoje);
+  const diasRestantes = Number.isFinite(diasAteEvento) ? Math.max(0, diasAteEvento) : 0;
+  const semanasRestantes = Math.floor(diasRestantes / 7);
+  const contexto = { dataEvento, nomeEvento, diasRestantes, semanasRestantes };
+  const materiasAtivas = materias.filter(m => !m.arquivada);
 
-  // Janela de 30 dias para calcular ritmo real
-  const corte30Dias = subDays(hoje, 30);
-  const sessoesRecentes = sessoes.filter(s =>
-    isAfter(new Date(s.timestampInicio), corte30Dias)
-  );
+  if (diasRestantes === 0 || materiasAtivas.length === 0) {
+    return {
+      ...contexto,
+      projecoes: [],
+      status: 'aguardando',
+      resumo: diasRestantes === 0
+        ? 'Defina a próxima data de prova para acompanhar uma nova projeção.'
+        : `Adicione matérias para ver a projeção até ${nomeEvento}.`,
+    };
+  }
+
+  const historico = new Map<string, { minutos: number; dias: Set<number>; primeiroDia: number }>();
+  for (const sessao of sessoes) {
+    const inicio = new Date(sessao.timestampInicio);
+    const minutos = sessao.duracaoRealMinutos ?? sessao.duracaoMinutos;
+    if (!Number.isFinite(minutos) || minutos <= 0 || !Number.isFinite(+inicio) || inicio > hoje) continue;
+
+    const diasAtras = differenceInCalendarDays(hoje, inicio);
+    const registro = historico.get(sessao.materiaId) ?? { minutos: 0, dias: new Set<number>(), primeiroDia: 0 };
+    registro.primeiroDia = Math.max(registro.primeiroDia, diasAtras);
+    if (diasAtras < DIAS_MAXIMOS) {
+      registro.minutos += minutos;
+      registro.dias.add(diasAtras);
+    }
+    historico.set(sessao.materiaId, registro);
+  }
 
   const projecoes: ProjecaoMateria[] = [];
+  for (const materia of materiasAtivas) {
+    const registro = historico.get(materia.id);
+    if (!registro || registro.dias.size < 2 || registro.primeiroDia + 1 < DIAS_MINIMOS) continue;
 
-  for (const materia of materias.filter(m => !m.arquivada)) {
-    const minutosRecentes = sessoesRecentes
-      .filter(s => s.materiaId === materia.id)
-      .reduce((sum, s) => sum + s.duracaoMinutos, 0);
-
-    const horasRecentes = minutosRecentes / 60;
-    const semanasNoPeriodo = 4.29;
-    const mediaHorasPorSemana = horasRecentes / semanasNoPeriodo;
-    const horasProjetadas = mediaHorasPorSemana * semanasRestantes;
+    const horasRecentes = registro.minutos / 60;
+    const diasObservados = Math.min(DIAS_MAXIMOS, registro.primeiroDia + 1);
+    const mediaHorasPorSemana = horasRecentes * 7 / diasObservados;
+    const horasProjetadas = mediaHorasPorSemana * (diasRestantes / 7);
 
     const metaHoras = metasHoras[materia.id] ?? 40;
     const deficitHoras = Math.max(0, metaHoras - horasProjetadas);
@@ -71,7 +91,7 @@ export function executarSimulacao(
 
     const recomendacao = gerarRecomendacao(
       materia.nome, horasProjetadas, metaHoras,
-      deficitHoras, mediaHorasPorSemana, semanasRestantes, nomeEvento
+      deficitHoras, mediaHorasPorSemana, diasRestantes / 7, nomeEvento
     );
 
     projecoes.push({
@@ -88,20 +108,23 @@ export function executarSimulacao(
     });
   }
 
-  // Ordena por déficit (mais urgente primeiro)
+  if (projecoes.length === 0) {
+    return {
+      ...contexto,
+      projecoes,
+      status: 'aguardando',
+      resumo: 'A projeção aparece quando uma matéria tem sessões em pelo menos duas datas nos últimos 30 dias e sete dias de observação.',
+    };
+  }
+
   projecoes.sort((a, b) => b.deficitHoras - a.deficitHoras);
+  const { resumo, status } = gerarResumo(projecoes, diasRestantes, nomeEvento);
+  const pendentes = materiasAtivas.length - projecoes.length;
+  const aviso = pendentes === 1
+    ? ' Uma matéria ainda precisa de histórico para ser incluída.'
+    : ` ${pendentes} matérias ainda precisam de histórico para serem incluídas.`;
 
-  const { resumo, status } = gerarResumo(projecoes, semanasRestantes, diasRestantes, nomeEvento);
-
-  return {
-    dataEvento,
-    nomeEvento,
-    semanasRestantes,
-    diasRestantes,
-    projecoes,
-    resumo,
-    status,
-  };
+  return { ...contexto, projecoes, resumo: pendentes ? resumo + aviso : resumo, status };
 }
 
 function gerarRecomendacao(
@@ -129,42 +152,35 @@ function gerarRecomendacao(
 
 function gerarResumo(
   projecoes: ProjecaoMateria[],
-  semanasRestantes: number,
   diasRestantes: number,
   nomeEvento: string
 ): { resumo: string; status: 'otimo' | 'bom' | 'atencao' | 'critico' } {
   const noRitmo = projecoes.filter(p => p.noRitmo).length;
   const total = projecoes.length;
-
-  if (total === 0) {
-    return {
-      resumo: `Adicione matérias para ver a projeção até ${nomeEvento}.`,
-      status: 'atencao',
-    };
-  }
+  const prazo = diasRestantes === 1 ? 'Falta um dia' : `Faltam ${diasRestantes} dias`;
 
   const pct = noRitmo / total;
 
   if (pct === 1) {
     return {
-      resumo: `Excelente! Está no ritmo certo para todas as ${total} matérias. Faltam ${semanasRestantes} semanas (${diasRestantes} dias) para ${nomeEvento}.`,
+      resumo: `Excelente! Está no ritmo certo para todas as ${total} matérias com histórico. ${prazo} para ${nomeEvento}.`,
       status: 'otimo',
     };
   }
   if (pct === 0) {
     return {
-      resumo: `Atenção: nenhuma matéria está no ritmo. Faltam ${semanasRestantes} semanas (${diasRestantes} dias) para ${nomeEvento}. É hora de intensificar.`,
+      resumo: `As matérias com histórico estão abaixo do ritmo estimado. ${prazo} para ${nomeEvento}. É hora de intensificar.`,
       status: 'critico',
     };
   }
   if (pct >= 0.7) {
     return {
-      resumo: `Está no ritmo para ${noRitmo} de ${total} matérias. Faltam ${semanasRestantes} semanas. Continue assim, com pequenos ajustes.`,
+      resumo: `Está no ritmo para ${noRitmo} de ${total} matérias. ${prazo} para ${nomeEvento}. Continue assim, com pequenos ajustes.`,
       status: 'bom',
     };
   }
   return {
-    resumo: `Está no ritmo para ${noRitmo} de ${total} matérias. ${total - noRitmo} precisam de mais atenção. Faltam ${semanasRestantes} semanas (${diasRestantes} dias) para ${nomeEvento}.`,
+    resumo: `Está no ritmo para ${noRitmo} de ${total} matérias. ${total - noRitmo} precisam de mais atenção. ${prazo} para ${nomeEvento}.`,
     status: 'atencao',
   };
 }

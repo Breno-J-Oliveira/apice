@@ -33,8 +33,10 @@ export default function RevisarPage() {
   };
 
   return (
-    <div className="page-container max-w-2xl space-y-4">
+    <div className="page-container workspace-page">
       <PageHeader titulo="Revisar hoje" subtitulo={`${fila.length} na fila · ${flashcards.length} no total · revisão não é bloqueada`} />
+      <div className="workspace-columns items-start">
+        <section className="min-w-0 space-y-5" aria-label="Fila de revisão">
       {c ? (
         <div className="card p-6 text-center space-y-4">
           <p className="text-xs text-text-muted">{materias.find(m => m.id === c.materiaId)?.nome}</p>
@@ -52,8 +54,11 @@ export default function RevisarPage() {
           ) : <button className="btn-primary" onClick={() => setVirado(true)}>Mostrar resposta</button>}
         </div>
       ) : <div className="card p-6 text-center">Nada para revisar agora.</div>}
-      <div className="card p-4 space-y-2">
-        <div className="flex gap-2"><button className={`chip ${!erro ? 'chip-on' : ''}`} onClick={() => setErro(false)}>Novo cartão</button>
+      {flashcards.some(f => f.frente.startsWith('Erro: ')) && <div className="card p-4 text-sm"><h3 className="font-serif text-lg mb-2">Caderno de erros</h3>
+        {flashcards.filter(f => f.frente.startsWith('Erro: ')).map(f => <p key={f.id} className="border-t border-border-light py-1">{f.frente.slice(6)} <span className="text-text-muted">— {f.verso}</span></p>)}</div>}
+        </section>
+      <div className="card min-w-0 space-y-3">
+        <div className="flex flex-wrap gap-2"><button className={`chip ${!erro ? 'chip-on' : ''}`} onClick={() => setErro(false)}>Novo cartão</button>
           <button className={`chip ${erro ? 'chip-on' : ''}`} onClick={() => setErro(true)}>Registrar erro de questão</button></div>
         <select className={campo} value={materiaId} onChange={e => setNovo({ ...novo, materiaId: e.target.value })}>
           {materias.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
@@ -62,8 +67,7 @@ export default function RevisarPage() {
         <textarea className={campo} placeholder={erro ? "A resposta certa e por que eu errei" : "Resposta"} value={novo.verso} onChange={e => setNovo({ ...novo, verso: e.target.value })} />
         <button className="btn-primary" onClick={criar}>Salvar cartão</button>
       </div>
-      {flashcards.some(f => f.frente.startsWith('Erro: ')) && <div className="card p-4 text-sm"><h3 className="font-serif text-lg mb-2">Caderno de erros</h3>
-        {flashcards.filter(f => f.frente.startsWith('Erro: ')).map(f => <p key={f.id} className="border-t border-border-light py-1">{f.frente.slice(6)} <span className="text-text-muted">— {f.verso}</span></p>)}</div>}
+      </div>
     </div>
   );
 }

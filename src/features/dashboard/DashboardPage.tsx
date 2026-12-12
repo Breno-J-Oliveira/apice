@@ -1,3 +1,4 @@
+import { podePlanejarMateria } from '@features/hoje/objetivosEstudo';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -35,7 +36,8 @@ export default function DashboardPage() {
 
   const prioridades = useMemo(() => {
     if (!perfilAtivo) return [];
-    return calcularPrioridades(perfilAtivo, materias, subtopicos, sessoes, semanaAtual, PESOS_PADRAO, hoje);
+    const elegiveis = materias.filter(materia => podePlanejarMateria(perfilAtivo, materia, hoje));
+    return calcularPrioridades(perfilAtivo, elegiveis, subtopicos, sessoes, semanaAtual, PESOS_PADRAO, hoje);
   }, [perfilAtivo, materias, subtopicos, sessoes, semanaAtual]);
 
   const xpTotal = useMemo(() => calcularXPTotal(sessoes, redacoes, 0, simulados), [sessoes, redacoes, simulados]);
@@ -67,7 +69,7 @@ export default function DashboardPage() {
 
   if (materiasAtivas.length === 0) {
     return (
-      <div className="page-container max-w-4xl">
+      <div className="page-container workspace-page">
         <PageHeader titulo={`Olá, ${perfilAtivo.nome}`} subtitulo="Vamos configurar as suas matérias" />
         <EmptyState
           titulo="Ainda não tem matérias"
@@ -79,7 +81,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="page-container max-w-4xl">
+    <div className="page-container workspace-page">
       <PageHeader
         titulo={`Olá, ${perfilAtivo.nome.split(' ')[0]}`}
         subtitulo={`${diasAteEvento} dias para ${nomeEvento} · ${materiasEmDia === materiasAtivas.length ? 'Todas as metas em dia ' : `${materiasAtivas.length - materiasEmDia} abaixo da meta`}`}
@@ -125,6 +127,7 @@ export default function DashboardPage() {
         </motion.div>
       )}
 
+      <div className="workspace-pair items-start">
       {/* Heatmap de consistência */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -180,6 +183,8 @@ export default function DashboardPage() {
         </motion.div>
       )}
 
+      </div>
+      <div className="workspace-pair items-start">
       {/* Metas da semana */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -211,13 +216,14 @@ export default function DashboardPage() {
       </motion.div>
 
       {/* Projeção até o evento */}
-      {simulacao && simulacao.projecoes.length > 0 && (
+      {simulacao && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
           className={cn(
             'card mb-6 border-l-4',
+            simulacao.status === 'aguardando' && 'border-l-border',
             simulacao.status === 'otimo' && 'border-l-success',
             simulacao.status === 'bom' && 'border-l-accent',
             simulacao.status === 'atencao' && 'border-l-warning',
@@ -233,6 +239,7 @@ export default function DashboardPage() {
           <p className="text-sm text-text-secondary">{simulacao.resumo}</p>
         </motion.div>
       )}
+      </div>
     </div>
   );
 }

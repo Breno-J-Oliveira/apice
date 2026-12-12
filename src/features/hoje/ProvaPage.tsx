@@ -37,12 +37,13 @@ export default function ProvaPage() {
   };
 
   return (
-    <div className="page-container max-w-2xl space-y-4">
+    <div className="page-container workspace-page">
       <PageHeader titulo="Prova cronometrada" subtitulo="Resolva uma prova no papel e use o app como relógio e controle de ritmo" />
+      <div className="workspace-columns items-start">
       {inicio === null ? (
         <div className="card p-5 space-y-3">
           <div className="flex flex-wrap gap-2">{Object.entries(MODELOS).map(([k, v]) => <button key={k} className={`chip ${m === k ? 'chip-on' : ''}`} onClick={() => setM(k)}>{v[0]}</button>)}</div>
-          <div className="flex gap-3 text-sm items-center">
+          <div className="flex flex-wrap gap-3 text-sm items-center">
             <label>Questões <input type="number" className="w-20 rounded-xl bg-bg-hover px-2 py-1" value={n} onChange={e => setN(+e.target.value || 1)} /></label>
             <label>Minutos <input type="number" className="w-20 rounded-xl bg-bg-hover px-2 py-1" value={min} onChange={e => setMin(+e.target.value || 1)} /></label>
           </div>
@@ -51,7 +52,7 @@ export default function ProvaPage() {
         </div>
       ) : (
         <div className="card p-6 text-center space-y-3">
-          <p className="font-serif text-6xl tabular-nums">{resta >= 0 ? mmss(resta) : '-' + mmss(resta)}</p>
+          <p className="font-serif text-5xl sm:text-6xl tabular-nums">{resta >= 0 ? mmss(resta) : '-' + mmss(resta)}</p>
           <p className="text-sm">{feitas}/{n} questões · {duvidas} em dúvida</p>
           <p className={`text-sm ${folga >= 0 ? '' : 'text-red-600'}`}>{folga >= 0 ? `Você está ${Math.floor(folga / 60)} min adiantado` : `Você está ${Math.ceil(-folga / 60)} min atrasado: acelere`}</p>
           <div className="flex justify-center gap-2 flex-wrap">
@@ -65,8 +66,10 @@ export default function ProvaPage() {
             : <button className="text-sm underline text-text-muted" onClick={() => setFim(true)}>Terminar</button>}
         </div>
       )}
-      {lista.length > 0 && <div className="card p-4 text-sm"><h3 className="font-serif text-lg mb-2">Histórico</h3>
-        {lista.map((r, i) => <p key={i} className="flex justify-between border-t border-border-light py-1"><span>{new Date(r.data).toLocaleDateString('pt-BR')} · {r.modelo}</span><span>{r.acertos}/{r.n} · {r.minutos} min</span></p>)}</div>}
+      <aside className="card min-w-0 text-sm"><h3 className="font-serif text-lg mb-2">Histórico</h3>
+        {lista.length === 0 && <p className="text-text-muted">Nenhuma prova concluída ainda.</p>}
+        {lista.map((r, i) => <p key={i} className="flex flex-wrap justify-between gap-2 border-t border-border-light py-1"><span>{new Date(r.data).toLocaleDateString('pt-BR')} · {r.modelo}</span><span>{r.acertos}/{r.n} · {r.minutos} min</span></p>)}</aside>
+      </div>
     </div>
   );
 }

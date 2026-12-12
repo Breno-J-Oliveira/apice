@@ -95,7 +95,7 @@ export default function RelatoriosPage() {
   };
 
   return (
-    <div className="page-container max-w-4xl">
+    <div className="page-container max-w-screen-xl">
       <PageHeader
         titulo="Relatórios"
         subtitulo="Análise detalhada do seu estudo"
@@ -107,7 +107,7 @@ export default function RelatoriosPage() {
       />
 
       {/* Filtros de período */}
-      <div className="flex items-center gap-1.5 mb-5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap items-center gap-2 mb-5">
         <Filter size={14} className="text-text-muted flex-shrink-0" />
         {(Object.keys(ROTULOS) as Periodo[]).map(p => (
           <button
@@ -126,7 +126,7 @@ export default function RelatoriosPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         <StatCard icone={Timer} label="Horas" valor={formatarMinutos(totalMinutos)} suffix={`${totalSessoes} sessões`} cor="text-accent" />
         <StatCard icone={Zap} label="XP ganho" valor={xp} suffix={`Nível ${nivel}`} cor="text-warning" />
         <StatCard icone={BarChart3} label="Média diária" valor={formatarMinutos(mediaDiaria)} suffix="no período" cor="text-success" />
@@ -141,9 +141,9 @@ export default function RelatoriosPage() {
       ) : (
         <>
           {/* Gráficos */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <div className="grid xl:grid-cols-2 gap-5 mb-6">
             {horasPorMateria.length > 0 && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card">
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card min-w-0">
                 <h3 className="font-serif text-lg font-semibold mb-4">Horas por matéria</h3>
                 <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
@@ -171,7 +171,7 @@ export default function RelatoriosPage() {
             )}
 
             {horasPorDia.length > 0 && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="card">
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="card min-w-0">
                 <h3 className="font-serif text-lg font-semibold mb-4">Horas por dia</h3>
                 <ResponsiveContainer width="100%" height={250}>
                   <BarChart data={horasPorDia}>
@@ -192,7 +192,7 @@ export default function RelatoriosPage() {
               <FileText size={18} className="text-accent" />
               Sessões recentes
             </h3>
-            <div className="space-y-1">
+            <div className="grid gap-x-8 gap-y-1 lg:grid-cols-2">
               {sessoesFiltradas.slice(-15).reverse().map(sessao => {
                 const materia = materias.find(m => m.id === sessao.materiaId);
                 return (
@@ -204,9 +204,9 @@ export default function RelatoriosPage() {
                         <p className="text-xs text-text-muted">{formatarData(sessao.timestampInicio)}</p>
                       </div>
                     </div>
-                    <div className="text-right flex-shrink-0">
+                    <div className="min-w-0 max-w-[45%] text-right">
                       <p className="text-sm font-medium text-text-primary">{formatarMinutos(sessao.duracaoMinutos)}</p>
-                      <p className="text-xs text-text-muted capitalize">
+                      <p className="truncate text-xs text-text-muted capitalize">
                         {sessao.tipo}{sessao.nota ? ` · ${truncate(sessao.nota, 30)}` : ''}
                       </p>
                     </div>

@@ -2,7 +2,7 @@ import SonsFoco from '@shared/components/SonsFoco';
 import { tocar, parar } from '@shared/lib/som';
 import { materiaBloqueada, AVISO_BLOQUEIO } from '@shared/lib/rodizio';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePerfilStore } from '@shared/stores/usePerfilStore';
 import { useMateriasStore } from '@shared/stores/useMateriasStore';
@@ -24,7 +24,11 @@ export default function EstudarPage() {
   const { materias, subtopicos } = useMateriasStore();
   const { sessoes, registrarSessao } = useSessoesStore();
 
-  const [duracaoFoco, setDuracaoFoco] = useState(25);
+  const [params] = useSearchParams();
+  const [duracaoFoco, setDuracaoFoco] = useState(() => {
+    const minutos = Number(params.get('min'));
+    return Number.isInteger(minutos) && minutos > 0 && minutos <= 360 ? minutos : 25;
+  });
   const [materiaAtiva, setMateriaAtiva] = useState<string | null>(materiaId || null);
   const [estado, setEstado] = useState<'idle' | 'foco' | 'pausa' | 'concluido'>('idle');
   const [tempoRestante, setTempoRestante] = useState(0);
@@ -211,11 +215,11 @@ export default function EstudarPage() {
 
   const autoRef = useRef(false);
   useEffect(() => {
-    if (!autoRef.current && materiaAtiva && duracaoFoco > 0 && window.location.hash.includes('go=1')) {
+    if (!autoRef.current && materiaAtiva && duracaoFoco > 0 && params.get('go') === '1') {
       autoRef.current = true;
       iniciarTimer();
     }
-  }, [materiaAtiva, duracaoFoco, iniciarTimer]);
+  }, [materiaAtiva, duracaoFoco, iniciarTimer, params]);
 
   const pausarTimer = useCallback(() => {
     if (estado === 'foco') {
@@ -314,7 +318,7 @@ export default function EstudarPage() {
   }
 
   return (
-    <div className={cn('page-container max-w-2xl mx-auto', modoFoco && 'min-h-screen flex flex-col items-center justify-center bg-bg')}>
+    <div className={cn('page-container', modoFoco ? 'min-h-screen flex flex-col items-center justify-center bg-bg max-w-3xl' : 'workspace-page')}>
       {!modoFoco && (
         <PageHeader
           titulo="Estudar"
@@ -342,6 +346,8 @@ export default function EstudarPage() {
         />
       )}
 
+      <div className={cn('w-full', !modoFoco && 'workspace-columns items-start')}>
+      <div className={cn('min-w-0', modoFoco && 'hidden')}>
       {/* Filtro de matérias */}
       {!modoFoco && (
         <div className="flex items-center gap-1.5 mb-3 overflow-x-auto pb-1">
@@ -385,7 +391,7 @@ export default function EstudarPage() {
               {filtro === 'concluidas' ? 'Nenhuma matéria concluída ainda.' : 'Nenhuma matéria neste filtro.'}
             </p>
           ) : (
-            <div className="space-y-1.5 max-h-72 overflow-y-auto">
+            <div className="grid gap-1.5 sm:grid-cols-2 max-h-80 overflow-y-auto">
               {materiasVisiveis.map(m => (
                 <button
                   key={m.id}
@@ -459,6 +465,9 @@ export default function EstudarPage() {
         </motion.div>
       )}
 
+      </div>
+      <section className="min-w-0 w-full" aria-label="Cronômetro">
+      {!materia && <div className="card"><h2 className="font-serif text-xl">Escolha uma matéria</h2><p className="mt-2 text-sm">O cronômetro aparece depois da seleção.</p></div>}
       {/* Timer */}
       <AnimatePresence mode="wait">
         {materiaAtiva && materia && (
@@ -496,7 +505,7 @@ export default function EstudarPage() {
             )}
 
             {/* Círculo do timer */}
-            <div className="relative w-56 h-56 mx-auto mb-6">
+            <div className="relative w-52 h-52 sm:w-60 sm:h-60 mx-auto mb-6">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="44" fill="none" stroke="var(--color-border-light)" strokeWidth="3" />
                 <circle
@@ -602,6 +611,8 @@ export default function EstudarPage() {
         )}
       </AnimatePresence>
 
+      </section>
+      </div>
       {/* Modo foco */}
       {modoFoco && (
         <button

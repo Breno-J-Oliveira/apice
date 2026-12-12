@@ -215,16 +215,12 @@ export const useSessoesStore = create<SessoesState>((set, get) => ({
   },
 
   salvarPlanejamento: async (blocos) => {
-    if (blocos.length > 0) {
-      await db.planejamento.where('perfilId').equals(blocos[0].perfilId).delete();
-      await db.planejamento.bulkAdd(blocos);
-    } else {
-      // Sem blocos — limpa o planeamento do perfil
-      const { planejamento } = get();
-      if (planejamento.length > 0) {
-        await db.planejamento.where('perfilId').equals(planejamento[0].perfilId).delete();
-      }
-    }
+    const perfilId = blocos[0]?.perfilId ?? get().planejamento[0]?.perfilId;
+    if (!perfilId) return;
+    await db.transaction('rw', db.planejamento, async () => {
+      await db.planejamento.where('perfilId').equals(perfilId).delete();
+      if (blocos.length > 0) await db.planejamento.bulkAdd(blocos);
+    });
     set({ planejamento: blocos });
   },
 

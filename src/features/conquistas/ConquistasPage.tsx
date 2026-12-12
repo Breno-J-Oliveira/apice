@@ -42,7 +42,7 @@ export default function ConquistasPage() {
   const progresso = total > 0 ? Math.round((desbloqueadas / total) * 100) : 0;
 
   return (
-    <div className="page-container max-w-4xl">
+    <div className="page-container max-w-screen-xl">
       <PageHeader
         titulo="Conquistas"
         subtitulo={`${desbloqueadas} de ${total} desbloqueadas · ${progresso}% completo`}
@@ -52,7 +52,7 @@ export default function ConquistasPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="card mb-6"
+        className="card mb-6 bg-accent-soft/40"
       >
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ export default function ConquistasPage() {
       {TODAS_CONQUISTAS.length === 0 ? (
         <EmptyState titulo="Sem conquistas" descricao="Continue a estudar para desbloquear." />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
           {TODAS_CONQUISTAS.map((c, i) => {
             const desbloqueada = tiposObtidos.has(c.tipo);
             const data = conquistas.find(co => co.tipo === c.tipo);
@@ -93,14 +93,14 @@ export default function ConquistasPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.03 }}
                 className={cn(
-                  'card text-center p-4 transition-all',
+                  'card min-w-0 text-center p-4 transition-colors',
                   desbloqueada
                     ? 'border-accent/30'
-                    : 'opacity-50 grayscale'
+                    : 'border-border-light bg-bg-card/70'
                 )}
               >
                 <div className={cn(
-                  'w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-3',
+                  'w-12 h-12 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-3',
                   desbloqueada
                     ? `bg-gradient-to-br ${c.cor}`
                     : 'bg-bg-hover'

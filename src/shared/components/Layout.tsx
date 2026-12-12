@@ -1,7 +1,7 @@
 import PosSessao from './PosSessao';
 import { ListChecks } from 'lucide-react';
-import { useState, useMemo } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState, useMemo } from 'react';
+import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePerfilStore } from '@shared/stores/usePerfilStore';
 import { useSessoesStore } from '@shared/stores/useSessoesStore';
@@ -22,17 +22,17 @@ import { getAnoSemanaIso } from '@core/engines/metaEngine';
 const navItems = [
   { to: '/hoje', icon: Sparkles, label: 'Início' },
   { to: '/conteudos', icon: ListChecks, label: 'Conteúdos' },
+  { to: '/estudar', icon: Timer, label: 'Estudar', atalho: '2' },
+  { to: '/semana', icon: Calendar, label: 'Semana', atalho: '7' },
+  { to: '/materias', icon: BookOpen, label: 'Matérias', atalho: '3' },
   { to: '/revisar', icon: BookOpen, label: 'Revisar' },
   { to: '/prova', icon: Timer, label: 'Prova cronometrada' },
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Painel', atalho: '1' },
-  { to: '/estudar', icon: Timer, label: 'Estudar', atalho: '2' },
-  { to: '/materias', icon: BookOpen, label: 'Matérias', atalho: '3' },
-  { to: '/anotacoes', icon: PenTool, label: 'Anotações', atalho: '4' },
   { to: '/redacao', icon: FileText, label: 'Redação', atalho: '5' },
-  { to: '/simulados', icon: ClipboardCheck, label: 'Simulados', atalho: '6' },
-  { to: '/semana', icon: Calendar, label: 'Semana', atalho: '7' },
-  { to: '/conquistas', icon: Trophy, label: 'Conquistas', atalho: '8' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Painel', atalho: '1' },
   { to: '/relatorios', icon: BarChart3, label: 'Relatórios' },
+  { to: '/conquistas', icon: Trophy, label: 'Conquistas', atalho: '8' },
+  { to: '/anotacoes', icon: PenTool, label: 'Anotações', atalho: '4' },
+  { to: '/simulados', icon: ClipboardCheck, label: 'Simulados', atalho: '6' },
   { to: '/configuracoes', icon: Settings, label: 'Config' },
 ];
 
@@ -41,6 +41,11 @@ export default function Layout() {
   const { perfilAtivo, setPerfilAtivo } = usePerfilStore();
   const { sessoes } = useSessoesStore();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   const sessaoRapida = useSessaoRapida();
 
   const diasAteEvento = useMemo(() => {
@@ -82,7 +87,7 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-bg">
+    <div className="min-h-screen flex app-shell">
       <Toaster
         position="bottom-right"
         theme="light"
@@ -98,7 +103,7 @@ export default function Layout() {
       />
 
       {/* Sidebar desktop */}
-      <aside className="hidden lg:flex flex-col w-60 bg-bg-card border-r border-border-light">
+      <aside className="hidden lg:flex sticky top-0 h-screen shrink-0 flex-col w-56 xl:w-60 bg-bg-card border-r border-border-light">
         {/* Header com logo */}
         <div className="p-5 border-b border-border-light">
           <div className="flex items-center gap-2.5">
@@ -143,7 +148,7 @@ export default function Layout() {
         )}
 
         {/* Navegação */}
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+        <nav aria-label="Navegação principal" className="flex-1 p-3 space-y-0.5 overflow-y-auto">
           {navItems.map(item => (
             <NavLink
               key={item.to}
@@ -151,7 +156,7 @@ export default function Layout() {
               className={({ isActive }) => cn(
                 'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 group',
                 isActive
-                  ? 'bg-accent-soft text-accent'
+                  ? 'bg-accent-soft text-text-primary font-semibold'
                   : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
               )}
             >
@@ -226,7 +231,7 @@ export default function Layout() {
                   <X size={20} />
                 </button>
               </div>
-              <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+              <nav aria-label="Navegação principal" className="flex-1 p-3 space-y-0.5 overflow-y-auto">
                 {navItems.map(item => (
                   <NavLink
                     key={item.to}
@@ -234,7 +239,7 @@ export default function Layout() {
                     onClick={() => setSidebarOpen(false)}
                     className={({ isActive }) => cn(
                       'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium',
-                      isActive ? 'bg-accent-soft text-accent' : 'text-text-secondary hover:bg-bg-hover'
+                      isActive ? 'bg-accent-soft text-text-primary font-semibold' : 'text-text-secondary hover:bg-bg-hover'
                     )}
                   >
                     <item.icon size={18} /> {item.label}
@@ -258,13 +263,13 @@ export default function Layout() {
       </AnimatePresence>
 
       {/* Conteúdo */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-4 bg-bg-card border-t border-border-light">
+      <nav aria-label="Atalhos de navegação" className="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-4 bg-bg-card border-t border-border-light">
         {[['/hoje', 'Início'], ['/estudar', 'Estudar'], ['/conteudos', 'Conteúdos'], ['/revisar', 'Revisar']].map(([to, l]) => (
           <NavLink key={to} to={to} className={({ isActive }) => `py-4 text-center text-xs ${isActive ? 'text-accent font-semibold' : 'text-text-muted'}`}>{l}</NavLink>
         ))}
       </nav>
       <PosSessao />
-      <main className="flex-1 lg:pt-0 pt-14 pb-16 lg:pb-0 overflow-auto">
+      <main className="flex-1 min-w-0 lg:pt-0 pt-14 pb-16 lg:pb-0 overflow-auto">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

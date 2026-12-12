@@ -98,7 +98,7 @@ export default function RedacaoPage() {
   };
 
   return (
-    <div className="page-container max-w-3xl">
+    <div className="page-container max-w-screen-xl">
       <PageHeader
         titulo="Redação"
         subtitulo={
@@ -124,9 +124,9 @@ export default function RedacaoPage() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             onSubmit={handleSubmit}
-            className="card mb-6 space-y-3 overflow-hidden"
+            className="card mb-6 grid gap-4 overflow-hidden sm:grid-cols-[minmax(0,1fr)_12rem]"
           >
-            <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center justify-between gap-2 sm:col-span-2">
               <h3 className="font-serif text-lg font-semibold">Nova redação</h3>
               <button type="button" onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-bg-hover text-text-muted">
                 <X size={16} />
@@ -148,7 +148,7 @@ export default function RedacaoPage() {
               className="input"
             />
 
-            <div>
+            <div className="min-w-0 sm:col-span-2">
               <label className="text-xs font-medium text-text-muted mb-1.5 block">
                 Texto da redação
               </label>
@@ -161,7 +161,7 @@ export default function RedacaoPage() {
               />
             </div>
 
-            <div>
+            <div className="min-w-0 sm:col-span-2">
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-text-muted">Notas por competência</label>
                 <span className={cn(
@@ -173,7 +173,7 @@ export default function RedacaoPage() {
                   Total: {totalNota(notas)} / 1000
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {COMPETENCIAS.map(c => (
                   <div key={c.key} className="flex items-center gap-2 p-2 rounded-lg bg-bg-hover/50">
                     <div className="flex-1 min-w-0">
@@ -194,7 +194,7 @@ export default function RedacaoPage() {
               </div>
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label className="text-xs font-medium text-text-muted mb-1.5 block">
                 Feedback (opcional)
               </label>
@@ -207,7 +207,7 @@ export default function RedacaoPage() {
               />
             </div>
 
-            <button type="submit" className="btn-primary w-full">
+            <button type="submit" className="btn-primary w-full sm:col-span-2 sm:w-fit sm:justify-self-end">
               <Save size={16} /> Registrar redação
             </button>
           </motion.form>
@@ -289,9 +289,9 @@ export default function RedacaoPage() {
 
       {/* Conteúdo quando há redações */}
       {redacoes.length > 0 && !visualizando && (
-        <div className="space-y-6">
+        <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
           {/* Perfil de competências */}
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card min-w-0">
             <h3 className="font-serif text-lg font-semibold mb-4 flex items-center gap-2">
               <Award size={18} className="text-accent" />
               Perfil de competências
@@ -316,12 +316,12 @@ export default function RedacaoPage() {
 
           {/* Timeline */}
           {timeline.length > 1 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="card">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="card min-w-0">
               <h3 className="font-serif text-lg font-semibold mb-4 flex items-center gap-2">
                 <TrendingUp size={18} className="text-accent" />
                 Evolução da nota
               </h3>
-              <ResponsiveContainer width="100%" height={200}>
+              <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={timeline}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-light)" />
                   <XAxis dataKey="data" tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} />
@@ -334,9 +334,9 @@ export default function RedacaoPage() {
           )}
 
           {/* Histórico */}
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="card">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className={cn('card min-w-0', timeline.length > 1 && 'xl:col-span-2')}>
             <h3 className="font-serif text-lg font-semibold mb-4">Histórico</h3>
-            <div className="space-y-1.5">
+            <div className="grid gap-2 md:grid-cols-2">
               {redacoes.slice().reverse().map(r => {
                 const nota = totalNota(r.notas);
                 return (
@@ -360,7 +360,7 @@ export default function RedacaoPage() {
                       </span>
                       <button
                         onClick={() => handleRemover(r.id, r.tema)}
-                        className="p-1.5 rounded-lg hover:bg-danger/10 text-text-muted opacity-0 group-hover:opacity-100 hover:text-danger transition-all"
+                        className="p-1.5 rounded-lg hover:bg-danger/10 text-text-muted hover:text-danger transition-all"
                         aria-label="Apagar"
                       >
                         <Trash2 size={14} />

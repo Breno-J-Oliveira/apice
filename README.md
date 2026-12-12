@@ -5,7 +5,7 @@ O Ápice é um app de estudos para organizar a semana, acompanhar o progresso e 
 ## Funcionalidades
 
 - Catálogos de ENEM, Fuvest (USP) e Tecnologia, além da Área livre para as suas matérias.
-- Planejamento automático da semana e rodízio semanal opcional para alternar matérias.
+- Planejamento automático e rodízio semanal opcional. Em **Semana → Organizar objetivos**, combine ENEM, TI, Fuvest e Área livre, reserve dias, defina prazos e acompanhe tarefas. Ao concluir um objetivo, ele sai das próximas sugestões; o histórico fica disponível.
 - Cronômetro de estudo com sons de foco, meta semanal e acompanhamento da sequência.
 - Revisão espaçada com cartões e caderno de erros para registrar questões.
 - Provas cronometradas com marcação de dúvidas e histórico.
@@ -17,9 +17,11 @@ O Ápice é um app de estudos para organizar a semana, acompanhar o progresso e 
 
 ![Trilha Full stack na tela Conteúdos](docs/imagens/conteudos.png)
 
+![Objetivos de estudo e checklist](docs/imagens/objetivos.png)
+
 ## Desenvolvimento
 
-Com Node.js e npm instalados, execute:
+Com Node.js 20 ou superior e npm instalados, execute:
 
 ```sh
 npm install

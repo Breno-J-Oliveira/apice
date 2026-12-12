@@ -28,6 +28,21 @@ export interface Perfil {
   metaSemanalMin?: number;
   dataProva?: string;
   trilha?: string;
+  planosEstudo?: PlanoEstudo[];
+}
+
+export type ObjetivoEstudo = 'enem' | 'fuvest' | 'ti' | 'livre';
+
+export interface PlanoEstudo {
+  objetivo: ObjetivoEstudo;
+  titulo?: string;
+  trilha?: string;
+  /** Dias da semana com domingo = 0. Vazio usa dias sem reserva. */
+  dias: number[];
+  prazo?: string;
+  intensificar?: boolean;
+  concluido?: boolean;
+  tarefas: { id: string; titulo: string; concluida: boolean }[];
 }
 
 export type Tema = 'areia' | 'bruma' | 'musgo' | 'ardosia' | 'aurora';
@@ -44,6 +59,7 @@ export interface Materia {
   padrao: boolean;
   arquivada: boolean;
   area: Area;
+  objetivoEstudo?: ObjetivoEstudo;
 }
 
 export type Area = 'linguagens' | 'humanas' | 'natureza' | 'matematica' | 'redacao' | 'livre';
@@ -159,6 +175,7 @@ export interface BlocoPlanejamento {
   duracaoEstimadaMinutos: number;
   concluido: boolean;
   semanaIso: string;
+  origem?: 'manual' | 'automatico';
 }
 
 // ─── Conquista ───
